@@ -63,10 +63,13 @@ export default function start(rot) {
   }
 
   // Streker og angring. Hvert steg er en kopi av hele arket.
+  // Strekene klippes hver for seg ved arkkanten; klippes hele gruppen, slutter markøren å blande seg med teksten under.
+  const ARK = { x: 33, y: 101, width: 1234, height: 1632 };
+  lag('rect', ARK, lag('clipPath', { id: 'p-arkkant' }, svg));
   const streker = lag('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
   let ark = { s: [], graf: true }, fortid = [], fremtid = [], verktoy = 'les', aktiv = null;
   const linje = p => p.length < 3 ? `M${p[0]}L${p.at(-1)[0] + .1} ${p.at(-1)[1]}` : p.slice(1, -1).reduce((d, q, i) => d + `Q${q} ${(q[0] + p[i + 2][0]) / 2} ${(q[1] + p[i + 2][1]) / 2}`, `M${p[0]}`) + `L${p.at(-1)}`;
-  const strek = s => lag('path', { d: linje(s.p), ...(s.m ? { stroke: '#f6d44a', 'stroke-width': 30, style: 'mix-blend-mode:multiply', opacity: .75 } : { stroke: '#16181b', 'stroke-width': 6 }) }, streker);
+  const strek = s => lag('path', { d: linje(s.p), 'clip-path': 'url(#p-arkkant)', ...(s.m ? { stroke: '#f6d44a', 'stroke-width': 30, style: 'mix-blend-mode:multiply', opacity: .75 } : { stroke: '#16181b', 'stroke-width': 6 }) }, streker);
   function tegn() {
     streker.replaceChildren(); ark.s.forEach(strek); kort.style.display = ark.graf ? '' : 'none';
     el('angre').disabled = !fortid.length; el('gjenta').disabled = !fremtid.length;
@@ -99,7 +102,7 @@ export default function start(rot) {
       const x = (p[0] - 973.5) / 44.7, avst = KURVER.map(k => Math.abs(Y(k.f(x)) - p[1]));
       aktiv = { id: e.pointerId, les: true }; vis(x, avst[0] < avst[1] ? 0 : 1);
     } else {
-      if (e.target.closest('.p-lukk') || p[1] < 100) return;
+      if (e.target.closest('.p-lukk') || p[0] < ARK.x || p[0] > ARK.x + ARK.width || p[1] < ARK.y) return;
       e.preventDefault(); aktiv = { id: e.pointerId, s: { p: [p], m: verktoy === 'markor' } };
       if (verktoy === 'viskelaer') visk(p); else aktiv.el = strek(aktiv.s);
     }
