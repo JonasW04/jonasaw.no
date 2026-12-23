@@ -4,19 +4,6 @@
   "installCommand": "",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "redirects": [
-    {
-      "source": "/:sti*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.jonasaw.no"
-        }
-      ],
-      "destination": "https://jonasaw.no/:sti*",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/skrift/(.*)",

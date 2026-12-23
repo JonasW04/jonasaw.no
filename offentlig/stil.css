@@ -102,6 +102,7 @@ header nav a,footer a{padding-block:10px}
 .flere a h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
 .flere h3+p{margin-top:8px}
 .flere .laget{margin-top:10px}
+@media (min-width:760px){.flere li:only-child{grid-column:1/-1}.flere li:only-child>*{grid-template:auto/auto 1fr;align-items:center;gap:clamp(32px,5vw,72px);padding:36px 40px}.flere li:only-child .motiv{height:160px}.flere li:only-child p{max-width:52ch}}
 
 footer{background:#17191c;color:#fff;padding-block:clamp(44px,6vw,80px)}
 footer .bredde{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:center;justify-content:space-between}

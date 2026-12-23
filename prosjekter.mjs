@@ -6,7 +6,7 @@
 
 export const meg = {
   navn: 'Jonas Andresen Wiger',
-  intro: 'Jeg går andre året på femårig master i datateknologi ved NTNU i Trondheim. Her ligger det jeg lager ved siden av studiene.',
+  intro: 'Noen ganger er det raskere å lage en app enn å bare leve med problemet. Sjelden, egentlig, men her er resultatet. Andre året på datateknologi ved NTNU.',
   epost: 'hei@jonasaw.no',
   github: 'https://github.com/JonasW04',
   linkedin: 'https://www.linkedin.com/in/jonas-wiger-30a0322b8/',
@@ -16,14 +16,14 @@ export const hovedprosjekter = [
   {
     id: 'penna',
     navn: 'Penna',
-    kort: 'Notatapp for matte på iPad',
-    tekst: 'En notatapp for matte på iPad, med leseversjon på iPhone. Du skriver for hånd, så gjør appen formlene om til pen sats og tegner grafer av likninger.',
+    kort: 'iPad-notater som skjønner matte',
+    tekst: 'Papir er supert for matte, helt til du vil søke i det eller finne ut hvor du regnet feil. Penna er en notatapp på iPad som leser håndskriften, gjør formlene pene og tegner grafene.',
     punkter: [
-      'Håndskriften leses lokalt på iPaden, uten nett',
-      'Sjekker utregninger og markerer mulige feil, men kan overse noe',
-      'Du kan søke i håndskrift, formler og PDF-er',
+      'Håndskriften leses lokalt på iPaden, helt uten nett',
+      'Markerer mulige feil steg for steg, men kan overse noe',
+      'Søker i både kråkete håndskrift og PDF-er',
     ],
-    laget: 'Jeg har skrevet appen i Swift og SwiftUI, med PencilKit og egne Core ML-modeller. Ute siden desember 2026.',
+    laget: 'Med leseversjon på iPhone. Skrevet i Swift og SwiftUI med PencilKit og egne Core ML-modeller. Ute siden desember 2026.',
     lenker: [['Last ned Penna', 'https://apps.apple.com/no/app/penna-maths-notes/id6834843974']],
     merknad: 'Gratis i App Store',
     // Farger: bakgrunn, tekst, knapp, tekst på knapp
@@ -37,14 +37,14 @@ export const hovedprosjekter = [
   {
     id: 'varde',
     navn: 'Varde',
-    kort: 'Kalender for studier og jobb',
-    tekst: 'Kalenderen begynte som en oversikt over øvinger, fordi jeg ville slippe å lete etter frister i Canvas, timeplan i én app og vakter i en annen. Nå er trening med også.',
+    kort: 'Én kalender i stedet for tre',
+    tekst: '«Kan du ta vakta på torsdag» burde ikke kreve at du sjekker tre steder først. Varde samler timeplan, øvingsfrister, jobbvakter og trening i én kalender. Startet som min egen øvingsoversikt.',
     punkter: [
       'Timeplan fra 17 læresteder, Canvas-frister og Tidsbanken-vakter',
-      'Skriv «øving IT2805 fredag 14», så legger appen det inn',
-      'ChatGPT og Claude kan lese og endre kalenderen via MCP',
+      'Skriv «øving IT2805 fredag 14» i stedet for å fylle ut skjema',
+      'ChatGPT og Claude kan lese og endre uka direkte via MCP',
     ],
-    laget: 'App for iPhone og iPad, laget med SwiftUI, Next.js, TypeScript, PostgreSQL og MCP. Kom i App Store i desember 2026.',
+    laget: 'Til iPhone og iPad. Bygget med SwiftUI, Next.js, TypeScript, PostgreSQL og MCP. Ute siden desember 2026.',
     lenker: [['Last ned Varde', 'https://apps.apple.com/no/app/varde-studie-og-trening/id6843937912']],
     merknad: 'Gratis, valgfritt abonnement',
     farger: ['#fecccf', '#36203a', '#3c2339', '#ffffff'],
@@ -58,10 +58,14 @@ export const hovedprosjekter = [
   {
     id: 'smilefjeskartet',
     navn: 'Smilefjeskartet',
-    kort: 'Mattilsynets tilsyn siden 2016',
-    tekst: 'Et uoffisielt kart over Mattilsynets smilefjestilsyn, med historikk for hvert serveringssted. To modeller anslår hvilke som får besøk snart og hvordan det går.',
-    tall: [['45 000', 'tilsyn siden 2016'], ['8 700', 'serveringssteder']],
-    laget: 'Oppdateres hver morgen. Laget med Next.js, TypeScript og MapLibre GL. Åpen kildekode.',
+    kort: 'Kjøkkenhistorikken før du bestiller',
+    tekst: 'Smilefjeset i vinduet viser hvordan det gikk sist. Dette uoffisielle kartet samler Mattilsynets smilefjestilsyn med historikk per serveringssted, pluss to modeller som anslår neste besøk og hvordan det går.',
+    punkter: [
+      '85 % av ordinære tilsyn gir smil, 14 % strekmunn, 1 % sur munn',
+      'Oppdateres hver morgen med ferske tall fra Mattilsynet',
+    ],
+    tall: [['45 000', 'tilsyn siden 2016'], ['8 700', 'steder å sjekke']],
+    laget: 'Bygget med Next.js, TypeScript og MapLibre GL. Åpen kildekode.',
     lenker: [
       ['Åpne kartet', 'https://smilefjeskartet.no'],
       ['Koden på GitHub', 'https://github.com/JonasW04/smilefjeskart'],
@@ -78,27 +82,11 @@ export const hovedprosjekter = [
 export const flereProsjekter = [
   {
     navn: 'Skoleveianalyse',
-    tekst: 'Bruker åpne data til å finne de farligste delene av skoleveiene til norske grunnskoler.',
+    tekst: 'Peker ut de farligste strekningene på vei til norske grunnskoler, basert på åpne data fremfor synsing.',
     laget: 'Python, PostGIS og React',
     // skoleveier.no svarte ikke 23. desember 2026. Legg inn igjen når siden er oppe:
     // lenke: 'https://skoleveier.no',
     farger: ['#1466b8', '#ffffff'],
     motiv: 'gangfelt',
-  },
-  {
-    navn: 'Country fare finder',
-    tekst: 'Oppgi flyplass, land og periode, så får du billigste kombinasjon av inn- og utreiseby.',
-    laget: 'TypeScript',
-    lenke: 'https://github.com/JonasW04/country-fare-finder',
-    farger: ['#bfe3f2', '#12303f'],
-    motiv: 'flyrute',
-  },
-  {
-    navn: 'Matte 3',
-    tekst: 'Øvingsside jeg laget til Matematikk 3 ved NTNU, med gamle eksamensoppgaver sortert etter tema.',
-    laget: 'TypeScript',
-    lenke: 'https://github.com/JonasW04/Matte3',
-    farger: ['#f6c445', '#2b2206'],
-    motiv: 'nivaakurver',
   },
 ];
