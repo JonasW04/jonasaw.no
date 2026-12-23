@@ -6,7 +6,7 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/skrift/(.*)",
+      "source": "/v/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

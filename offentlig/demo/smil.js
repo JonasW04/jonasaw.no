@@ -15,7 +15,7 @@ function fjes(c, f, h) {
 }
 function smultring(t, s) {
   const c = s / 2, r = c - 5, o = 2 * Math.PI * r, n = t[0] + t[1] + t[2]; let fra = 0;
-  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${c - 1}" fill="#fff" stroke="#1e1631" stroke-width="2"/>${t.map((v, g) => { const l = v / n * o, b = v ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${FARGE[g]}" stroke-width="${s * .13}" stroke-dasharray="${l} ${o - l}" stroke-dashoffset="${-fra}" transform="rotate(-90 ${c} ${c})"/>` : ''; fra += l; return b; }).join('')}${fjes(c, r - s * .09, humor(t))}</svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${c + 2}" cy="${c + 2}" r="${c}" fill="#1e1631"/><circle cx="${c}" cy="${c}" r="${c - 1}" fill="#fff" stroke="#1e1631" stroke-width="2"/>${t.map((v, g) => { const l = v / n * o, b = v ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${FARGE[g]}" stroke-width="${s * .13}" stroke-dasharray="${l} ${o - l}" stroke-dashoffset="${-fra}" transform="rotate(-90 ${c} ${c})"/>` : ''; fra += l; return b; }).join('')}${fjes(c, r - s * .09, humor(t))}</svg>`;
 }
 
 export default async function start(rot) {
@@ -30,7 +30,7 @@ export default async function start(rot) {
 <div class="s-ned"><button type="button" data-gjor="tilfeldig">Overrask meg</button><button type="button" data-gjor="hele" hidden>Hele Norge</button></div>
 <div class="s-zoom"><button type="button" data-zoom="1" aria-label="Zoom inn">+</button><button type="button" data-zoom="-1" aria-label="Zoom ut">−</button></div>
 <div class="s-info" role="status"></div><p class="s-dato">Dårligste resultat siste tre år. Tall fra ${dag}. ${['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'][mnd - 1]} ${aar}.</p>`;
-  vindu.append(el); vindu.classList.add('levende');
+  vindu.querySelector('.s-plass').replaceWith(el);
   const $ = s => el.querySelector(s), kart = $('.s-kart'), land = $('.s-land g'), lagFjes = $('.s-fjes'), info = $('.s-info'), felt = $('.s-sok input');
   const paa = new Set([0, 1, 2]); let v = { x: 0, y: 0, s: 1 }, B = 1, H = 1, valgt = null, anim = 0, merker = new Map(), hjem;
   const forslag = new Set([...el.querySelectorAll('option')].map(o => o.value));

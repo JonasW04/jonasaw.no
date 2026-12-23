@@ -97,7 +97,7 @@ header nav a,footer a{padding-block:10px}
 .felt:hover .foran{transform:scale(1.06)}
 .felt:hover .stein{transform:var(--loft);transition:transform .7s cubic-bezier(.3,1.5,.5,1) var(--opp)}
 .stor.varde{background:linear-gradient(#cabce6,#fecccf 60%,#ffe7c8);padding-bottom:0}
-.stor.varde::after{content:"";position:absolute;inset:auto 0 0;height:52%;background:url(/img/scene/fjordbrua-dusk.svg) 50% 100%/cover;-webkit-mask:linear-gradient(#0000,#000 45%);mask:linear-gradient(#0000,#000 45%)}
+.stor.varde::after{content:"";transform:translateZ(0);position:absolute;inset:auto 0 0;height:52%;background:url(/img/scene/fjordbrua-dusk.svg) 50% 100%/cover;-webkit-mask:linear-gradient(#0000,#000 45%);mask:linear-gradient(#0000,#000 45%)}
 .varde .rad{align-items:start}
 .varde .tekst{background:#fff4f0;border-radius:28px;padding:clamp(22px,3vw,40px);margin-bottom:clamp(40px,7vw,100px)}
 .varde .demo{margin-bottom:clamp(40px,7vw,100px)}

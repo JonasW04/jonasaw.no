@@ -1,10 +1,20 @@
 // Bygger siden til dist/. Ingen avhengigheter: node bygg.mjs
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { meg, hovedprosjekter, flereProsjekter } from './prosjekter.mjs';
 import { motiver } from './motiver.mjs';
+import { telefon } from './offentlig/demo/varde.js';
 
 const rot = new URL('.', import.meta.url).pathname;
 const url = 'https://jonasaw.no';
+
+// Bilder, skrifter og demoer havner i /v/<sum av innholdet>/ og kan mellomlagres for alltid. Skriv stiene som /img/…, /skrift/… og /demo/….
+const MAPPER = ['demo', 'img', 'skrift'];
+const sum = createHash('sha256');
+for (const m of MAPPER) for (const f of readdirSync(`${rot}offentlig/${m}`, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`).sort()) sum.update(f.slice(rot.length)).update(readFileSync(f));
+const versjon = `/v/${sum.digest('hex').slice(0, 10)}`;
+const stier = s => s.replace(/(["'(`])\/(demo|img|skrift)\//g, `$1${versjon}/$2/`);
+const css = f => readFileSync(`${rot}offentlig/${f}`, 'utf8').trim();
 const h = s => String(s).replace(/[&<>"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[t]).replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
 const motiv = p => {
   if (p.motiv && !motiver[p.motiv]) throw new Error(`${p.navn}: fant ikke motivet «${p.motiv}» i motiver.mjs`);
@@ -19,7 +29,10 @@ const farger = ([bg, ink, knapp, knappInk], ekstra = '') => `--bg:${bg};--ink:${
 const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.feltfarge ?? p.farger[0], p.farger[1]], `;--skrift:${h(p.skrift)}`)}">${motiv(p)}<b>${h(p.navn)}</b><span>${h(p.kort)}</span></a>`;
 
 const visning = p => {
-  const b = p.bilder.map((x, i) => bilde(x, false));
+  // Disse demoene tegner alt selv, så skjermbildene lastes ikke.
+  if (p.demo?.[0] === 'varde') return `<div class="telefoner">${['idag', 'kalender'].map(f => `<div class="iphone">${telefon(f)}</div>`).join('')}</div>`;
+  if (p.demo?.[0] === 'smil') return `<div class="vindu"><div class="s-plass"></div><noscript>${bilde(p.bilder[0])}</noscript></div>`;
+  const b = p.bilder.map(x => bilde(x, p.demo));
   if (p.visning === 'telefoner') return `<div class="telefoner">${b.map(x => `<div class="iphone">${x}</div>`).join('')}</div>`;
   if (p.visning === 'ipad' || p.visning === 'vindu') return `<div class="${p.visning}">${b[0]}</div>`;
   throw new Error(`${p.navn}: ukjent visning «${p.visning}»`);
@@ -44,9 +57,9 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: meg.
 const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8"><title>${h(tittel)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
-<link rel="icon" href="/ikon.svg" type="image/svg+xml"><link rel="preload" href="/skrift/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/stil.css">${ekstra}</head>`;
+<link rel="icon" href="/ikon.svg" type="image/svg+xml">${['figtree', 'nunito', 'stix-two-text'].map(f => `<link rel="preload" href="/skrift/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}<style>${css('stil.css')}</style>${ekstra}</head>`;
 
-const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? '<link rel="stylesheet" href="/demo/demo.css"><script type="module" src="/demo/start.js"></script>' : ''}
+const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${css('demo/demo.css')}</style><script type="module" src="/demo/start.js"></script>${[...hovedprosjekter.filter(p => p.demo).map(p => p.demo[0]), 'varde-tolk'].map(d => `<link rel="modulepreload" href="/demo/${d}.js" fetchpriority="low">`).join('')}` : ''}
 <meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`)}
@@ -58,9 +71,12 @@ ${flereProsjekter.length ? `<section class="flere" id="flere"><div class="bredde
 
 rmSync(`${rot}dist`, { recursive: true, force: true });
 mkdirSync(`${rot}dist`);
-cpSync(`${rot}offentlig`, `${rot}dist`, { recursive: true });
-writeFileSync(`${rot}dist/index.html`, side);
-writeFileSync(`${rot}dist/404.html`, `${hode('Fant ikke siden')}<body class="mangler"><main><h1>Denne siden finnes ikke</h1><p><a href="/">Til forsiden</a></p></main></body></html>`);
+for (const f of ['ikon.svg', 'deling.png']) cpSync(`${rot}offentlig/${f}`, `${rot}dist/${f}`);
+for (const m of MAPPER) cpSync(`${rot}offentlig/${m}`, `${rot}dist${versjon}/${m}`, { recursive: true });
+rmSync(`${rot}dist${versjon}/demo/demo.css`);
+for (const f of readdirSync(`${rot}offentlig/demo`).filter(f => f.endsWith('.js'))) writeFileSync(`${rot}dist${versjon}/demo/${f}`, stier(readFileSync(`${rot}offentlig/demo/${f}`, 'utf8')));
+writeFileSync(`${rot}dist/index.html`, stier(side));
+writeFileSync(`${rot}dist/404.html`, stier(`${hode('Fant ikke siden')}<body class="mangler"><main><h1>Denne siden finnes ikke</h1><p><a href="/">Til forsiden</a></p></main></body></html>`));
 writeFileSync(`${rot}dist/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\n`);
 writeFileSync(`${rot}dist/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url></urlset>`);
 console.log(`Bygget: ${hovedprosjekter.length} hovedprosjekter, ${flereProsjekter.length} mindre`);

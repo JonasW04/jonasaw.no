@@ -1,11 +1,14 @@
-// Gjør skjermbildene levende når de nærmer seg skjermen. Uten JavaScript blir bildene stående.
-const se = new IntersectionObserver(treff => treff.forEach(async t => {
-  if (!t.isIntersecting) return;
-  se.unobserve(t.target);
+// Starter demoene så snart siden er lastet, i rekkefølge ovenfra. Ruller noen dit først, starter den med en gang.
+const startet = new Set();
+async function start(d) {
+  if (startet.has(d)) return; startet.add(d); se.unobserve(d);
   try {
-    const { default: start } = await import(`/demo/${t.target.dataset.demo}.js`);
-    await start(t.target);
-    t.target.classList.add('klar');
+    await (await import(`/demo/${d.dataset.demo}.js`)).default(d);
+    d.classList.add('klar');
   } catch (feil) { console.error('Demoen startet ikke:', feil); }
-}), { rootMargin: '600px 0px' });
-document.querySelectorAll('[data-demo]').forEach(d => se.observe(d));
+}
+const se = new IntersectionObserver(treff => treff.forEach(t => t.isIntersecting && start(t.target)), { rootMargin: '400px 0px' });
+const alle = [...document.querySelectorAll('[data-demo]')], ro = () => new Promise(f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
+alle.forEach(d => se.observe(d));
+const resten = async () => { for (const d of alle) { await ro(); await start(d); } };
+if (document.readyState === 'complete') resten(); else addEventListener('load', resten, { once: true });

@@ -131,17 +131,18 @@ ${type ? `<div class="v-kort v-okter" style="--f:${F[type]}">${okter.map(o => `<
   },
 };
 
-function lagTlf(ramme, fane) {
-  const el = document.createElement('div'); el.className = 'tlf';
-  el.innerHTML = `<div class="v"><div class="v-himmel"></div><div class="v-status" aria-hidden="true"><b>14:55</b><i></i><svg viewBox="0 0 86 16" fill="currentColor"><rect x="0" y="10" width="4" height="5" rx="1"/><rect x="6" y="7" width="4" height="8" rx="1"/><rect x="12" y="4" width="4" height="11" rx="1"/><rect x="18" y="1" width="4" height="14" rx="1"/><path d="M40 15l3-3.5a4.5 4.5 0 0 0-6 0zM33.5 7.7l2 2.2a7 7 0 0 1 9 0l2-2.2a10 10 0 0 0-13 0zM30 4l2 2.2a12 12 0 0 1 16 0L50 4a15 15 0 0 0-20 0z"/><rect x="57" y="1" width="26" height="14" rx="4.5" fill="#34c759"/><rect x="84" y="5.5" width="2" height="5" rx="1" fill="#34c759"/></svg></div>
+const START = { modus: 'uke', alle: false, tidl: false, kat: '', side: '', okt: 'helse', periode: 1 };
+/** Telefonen slik den ser ut først. bygg.mjs legger den rett i siden, så den vises før skriptet er lastet. */
+export const telefon = fane => `<div class="tlf" data-fane="${fane}" data-sted="${fane}"><div class="v"><div class="v-himmel"></div><div class="v-status" aria-hidden="true"><b>14:55</b><i></i><svg viewBox="0 0 86 16" fill="currentColor"><rect x="0" y="10" width="4" height="5" rx="1"/><rect x="6" y="7" width="4" height="8" rx="1"/><rect x="12" y="4" width="4" height="11" rx="1"/><rect x="18" y="1" width="4" height="14" rx="1"/><path d="M40 15l3-3.5a4.5 4.5 0 0 0-6 0zM33.5 7.7l2 2.2a7 7 0 0 1 9 0l2-2.2a10 10 0 0 0-13 0zM30 4l2 2.2a12 12 0 0 1 16 0L50 4a15 15 0 0 0-20 0z"/><rect x="57" y="1" width="26" height="14" rx="4.5" fill="#34c759"/><rect x="84" y="5.5" width="2" height="5" rx="1" fill="#34c759"/></svg></div>
 <div class="v-merkevare" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#0f6b5c"><rect x="1" y="15.5" width="18" height="4" rx="2" opacity=".5"/><rect x="3.5" y="10.5" width="13" height="4" rx="2" opacity=".7"/><rect x="6" y="5.5" width="8.5" height="4" rx="2"/></g><circle cx="10.3" cy="2.5" r="1.9" fill="#d99a1c"/></svg>Varde</div><div class="v-tittel" aria-hidden="true">Kalender</div><button type="button" class="v-tilbake" data-gjor="tilbake" aria-label="Tilbake til Mer">${IK.venstre}</button><div class="v-folk" aria-hidden="true">${folkFylt}<b>3</b></div>
-<div class="v-innhold" tabindex="-1"></div><div class="v-bunn"><button type="button" class="v-prov" data-gjor="eksempel">Prøv «${EKSEMPEL}»</button><div class="v-brikker" hidden></div>
+<div class="v-innhold" tabindex="-1">${VISNINGER[fane](START)}</div><div class="v-bunn"><button type="button" class="v-prov" data-gjor="eksempel">Prøv «${EKSEMPEL}»</button><div class="v-brikker" hidden></div>
 <form class="v-skriv"><button type="button" data-gjor="skriv" aria-label="Skriv noe nytt">${IK.pluss}</button><input type="text" placeholder="Skriv eller si noe …" aria-label="Legg til hendelse eller gjøremål" autocomplete="off" autocapitalize="off" enterkeyhint="done" maxlength="90"><button type="button" class="v-send" data-gjor="eksempel" aria-label="Vis et eksempel">${IK.mik}</button></form>
-<div class="v-faner" role="navigation" aria-label="Faner i Varde">${[['idag', 'I dag', IK.sol], ['kalender', 'Kalender', IK.kal], ['gjoremal', 'Gjøremål', IK.hake], ['mer', 'Mer', IK.rute]].map(([f, n, s]) => `<button type="button" data-fane="${f}">${s}${n}</button>`).join('')}</div><button type="button" class="v-lupe" data-fane="sok" aria-label="Søk">${IK.sok}</button></div>
-<div class="v-ark" hidden></div><p class="v-beskjed" role="status"></p></div>`;
-  ramme.append(el);
+<div class="v-faner" role="navigation" aria-label="Faner i Varde">${[['idag', 'I dag', IK.sol], ['kalender', 'Kalender', IK.kal], ['gjoremal', 'Gjøremål', IK.hake], ['mer', 'Mer', IK.rute]].map(([f, n, s]) => `<button type="button" data-fane="${f}" aria-current="${f === fane ? 'page' : 'false'}">${s}${n}</button>`).join('')}</div><button type="button" class="v-lupe" data-fane="sok" aria-label="Søk">${IK.sok}</button></div>
+<div class="v-ark" hidden></div><p class="v-beskjed" role="status"></p></div></div>`;
+
+function lagTlf(el, fane) {
   const $ = s => el.querySelector(s), innhold = $('.v-innhold'), felt = $('.v-skriv input'), send = $('.v-send'), brikker = $('.v-brikker'), ark = $('.v-ark'), beskjed = $('.v-beskjed');
-  const t = { fane, modus: 'uke', alle: false, tidl: false, kat: '', side: '', okt: 'helse', periode: 1, tegn };
+  const t = { ...START, fane, tegn };
   let skriver = 0, borte;
 
   function tegn() {
@@ -238,9 +239,11 @@ function lagTlf(ramme, fane) {
       lukk(); if (a !== 'lukk') oppdater();
     }
   });
-  tlfer.push(t); tegn(); forhandsvis();
+  tlfer.push(t);
 }
 
 export default function start(rot) {
-  [...rot.querySelectorAll('.iphone')].forEach((r, n) => { lagTlf(r, n ? 'kalender' : 'idag'); r.classList.add('levende'); });
+  rot.querySelectorAll('.tlf').forEach(el => lagTlf(el, el.dataset.fane));
+  // Hent landskapene til de andre fanene når det er ro, så de er klare ved første trykk.
+  setTimeout(() => ['toppstien', 'veiskillet', 'rorbuer', 'loper'].forEach(n => { new Image().src = new URL(`./${n}.webp`, import.meta.url); }), 2500);
 }
