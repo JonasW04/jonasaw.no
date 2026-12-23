@@ -78,7 +78,24 @@ header nav a,footer a{padding-block:10px}
 .stor.penna{padding-bottom:0}
 .penna .tekst{padding-bottom:clamp(8px,8vw,112px)}
 .penna .ipad{margin-bottom:-16%}
-.felt.varde{background:#3d6079 url(/img/scene/varden-dusk.svg) 78% 100%/cover;color:#fff}
+.felt.varde{background:#3d6079;color:#fff}
+/* Hold over: sola stiger, landskapet kommer nærmere og steinene letter. Slipp: de lander nedenfra og opp. */
+.felt .landskap{inset:auto auto 0 78%;width:auto;min-width:100%;height:100%;aspect-ratio:240/132;translate:-78% 0}
+.felt:hover .landskap{transform:none}
+.landskap g{transform-origin:195px 132px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.landskap .stein{transform-box:fill-box;transform-origin:50% 50%;transition:transform .75s linear(0,.06 12%,.25 24%,.56 36%,1 48%,.86 58%,.82 64%,.87 71%,1 81%,.97 88%,1);transition-delay:var(--ned)}
+.landskap .s1{--ned:0s;--opp:.12s;--loft:translateY(-2px) rotate(-2deg)}
+.landskap .s2{--ned:.07s;--opp:.08s;--loft:translateY(-6px) rotate(4deg)}
+.landskap .s3{--ned:.14s;--opp:.04s;--loft:translateY(-11px) rotate(-7deg)}
+.landskap .s4{--ned:.21s;--opp:0s;--loft:translateY(-18px) rotate(14deg)}
+.landskap .s4 polygon{transition:fill .5s}
+.felt:hover .s4 polygon{fill:#ffc93c}
+.felt:hover .sol{transform:translateY(-11px)}
+.felt:hover .fjell{transform:scale(1.02)}
+.felt:hover .aas{transform:scale(1.035)}
+.felt:hover .vann{transform:scale(1.045)}
+.felt:hover .foran{transform:scale(1.06)}
+.felt:hover .stein{transform:var(--loft);transition:transform .7s cubic-bezier(.3,1.5,.5,1) var(--opp)}
 .stor.varde{background:linear-gradient(#cabce6,#fecccf 60%,#ffe7c8);padding-bottom:0}
 .stor.varde::after{content:"";position:absolute;inset:auto 0 0;height:52%;background:url(/img/scene/fjordbrua-dusk.svg) 50% 100%/cover;-webkit-mask:linear-gradient(#0000,#000 45%);mask:linear-gradient(#0000,#000 45%)}
 .varde .rad{align-items:start}
@@ -115,9 +132,9 @@ footer p{font-size:19px}
 .felt .motiv{height:88%;inset:6% 2% auto auto;width:36%}
 .felt span:last-child{max-width:58%}
 .felt .bokstav{font-size:110px!important}
-.felt.varde{background-size:auto 170%;background-position:92% 100%}
+.felt .landskap{inset:auto auto 0 92%;width:auto;height:170%;translate:-92% 0}
 .rad{grid-template-columns:minmax(0,1fr)}
 .penna .tekst{padding-bottom:0}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-header p,.felt p{text-wrap:balance}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.felt:hover :is(.motiv,.motiv g){transform:none}}
+header p{text-wrap:balance}

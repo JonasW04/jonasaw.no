@@ -16,7 +16,7 @@ const bilde = ([fil, b, hoyde, alt], forst) => {
 };
 const farger = ([bg, ink, knapp, knappInk], ekstra = '') => `--bg:${bg};--ink:${ink}${knapp ? `;--knapp:${knapp};--knappink:${knappInk}` : ''}${ekstra}`;
 
-const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.feltfarge ?? p.farger[0], p.farger[1]], `;--skrift:${h(p.skrift)}`)}">${p.id === 'varde' ? '' : motiv(p)}<b>${h(p.navn)}</b><span>${h(p.kort)}</span></a>`;
+const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.feltfarge ?? p.farger[0], p.farger[1]], `;--skrift:${h(p.skrift)}`)}">${motiv(p)}<b>${h(p.navn)}</b><span>${h(p.kort)}</span></a>`;
 
 const visning = p => {
   const b = p.bilder.map((x, i) => bilde(x, false));

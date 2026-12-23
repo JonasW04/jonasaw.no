@@ -50,6 +50,7 @@ export const hovedprosjekter = [
     merknad: 'Gratis, valgfritt abonnement',
     farger: ['#fecccf', '#36203a', '#3c2339', '#ffffff'],
     skrift: '900 1em Nunito, system-ui, sans-serif',
+    motiv: 'varde',
     visning: 'telefoner',
     bilder: [
       ['varde-idag.webp', 846, 1838, 'Varde viser dagens vakt, forelesning og gjøremål'],
