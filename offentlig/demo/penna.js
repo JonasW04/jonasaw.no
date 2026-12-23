@@ -10,10 +10,10 @@ const KURVER = [
 const tall = n => (Math.round(n * 100) / 100).toString().replace('-', '−').replace('.', ',');
 const ikon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const VERKTOY = [
-  ['penn', 'Penn', '<path d="M7 17 12 4l5 13M9.5 11h5"/><path d="M6 21h12" stroke-width="3"/>', 'Skriv på arket.'],
-  ['markor', 'Markør', '<path d="m8 14-1 4 4-1 8-9-3-3zM14 7l3 3"/><path d="M6 21h12" stroke="#eac54f" stroke-width="3"/>', 'Merk det som er viktig.'],
-  ['viskelaer', 'Viskelær', '<path d="m9 19-5-5 10-10 6 6-9 9zM8.5 9.5l6 6"/>', 'Dra over en strek for å viske den ut.'],
-  ['les', 'Les av grafen', '<path d="M12 4c5 0 8 2.5 8 6s-3 6-8 6c-1 0-2-.1-3-.3M4 10c0-3.5 3-6 8-6M4 10c0 3 2 5 5 5.7 1.5 1.5 1 3.3-1 4.3"/>', 'Dra langs en kurve for å lese av punkter.'],
+  ['penn', 'Penn', '<path d="M12 1.5 9.4 7.6h5.2z" fill="currentColor"/><path d="M9.3 7.6 7.2 15.8M14.7 7.6l2.1 8.2"/><rect x="4.3" y="19.6" width="15.4" height="3.8" rx="1.9" fill="#000" stroke="none"/>', 'Skriv på arket.'],
+  ['markor', 'Markør', '<path d="M15.3 1.5 18.6 4.8 10.2 13.2 4.6 14.8 6.9 9.9zM13.1 3.7l3.3 3.3M6.9 9.9l3.3 3.3" stroke-width="1.5"/><path d="m4.6 14.8 1-2.2 1.3 1.5z" fill="currentColor" stroke-width="1"/><path d="M4 17.2h16" stroke-width="1.5"/><rect x="4.6" y="20.3" width="14.8" height="3" rx="1.5" fill="#f8eb9c" stroke="#2b2b28" stroke-width="1"/>', 'Merk det som er viktig.'],
+  ['viskelaer', 'Viskelær', '<path d="M13.7 4.7a1.5 1.5 0 0 1 2.1 0l3.7 3.7a1.5 1.5 0 0 1 0 2.1l-8.7 8.7a1.5 1.5 0 0 1-2.1 0L5 15.5a1.5 1.5 0 0 1 0-2.1zM7.1 11.3l5.8 5.8"/>', 'Dra over en strek for å viske den ut.'],
+  ['les', 'Les av grafen', '<path d="M12.5 16.7C7.5 16.9 4 14.2 4 10.5 4 6.9 7.5 4 12 4s8 2.9 8 6.5c0 3.5-3.2 6.2-7.2 6.2-1.4 0-2.4-.6-2.4-1.5 0-1 1.2-1.6 2.5-1.6 1.9 0 3.1 1.2 3.1 2.9 0 1.5-.6 2.5-1.7 3.3"/>', 'Dra langs en kurve for å lese av punkter.'],
 ];
 
 export default function start(rot) {
