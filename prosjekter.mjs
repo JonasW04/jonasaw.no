@@ -32,6 +32,7 @@ export const hovedprosjekter = [
     motiv: 'integral',
     // visning: 'ipad' (ett bilde), 'telefoner' (to bilder) eller 'vindu' (ett bilde)
     visning: 'ipad',
+    demo: ['penna', 'Dra langs grafen, eller velg pennen og skriv.'],
     bilder: [['penna-ipad-1.webp', 1300, 1733, 'Penna på iPad med en likning, grafen til den og en utregning steg for steg']],
   },
   {
@@ -52,6 +53,8 @@ export const hovedprosjekter = [
     skrift: '900 1em Nunito, system-ui, sans-serif',
     motiv: 'varde',
     visning: 'telefoner',
+    // demo: [navn på filen i offentlig/demo, hint over demoen]. Uten demo vises bare bildene.
+    demo: ['varde', 'Appen virker. Skriv noe nederst, eller trykk rundt.'],
     bilder: [
       ['varde-idag.webp', 846, 1838, 'Varde viser dagens vakt, forelesning og gjøremål'],
       ['varde-kalender.webp', 846, 1838, 'Ukeskalenderen i Varde'],
@@ -73,6 +76,7 @@ export const hovedprosjekter = [
     skrift: '900 1em Figtree, system-ui, sans-serif',
     motiv: 'smilefjes',
     visning: 'vindu',
+    demo: ['smil', 'Trykk på et fjes, dra i kartet eller søk opp kommunen din.'],
     bilder: [['smil-kart.webp', 1900, 1188, 'Kart over Norge med smilefjes som viser resultatene i hvert område']],
   },
 ];

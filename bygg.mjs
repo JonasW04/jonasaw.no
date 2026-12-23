@@ -25,10 +25,13 @@ const visning = p => {
   throw new Error(`${p.navn}: ukjent visning «${p.visning}»`);
 };
 
+// p.demo: [navn på filen i offentlig/demo, hint over demoen]. Bildene vises til demoen er klar.
+const demo = p => p.demo ? `<div class="demo" data-demo="${p.demo[0]}"><p class="prov">${h(p.demo[1])}</p>${visning(p)}</div>` : visning(p);
+
 const stor = p => `<section class="stor ${p.id}" id="${p.id}" style="${farger(p.farger, `;--skrift:${h(p.skrift)}`)}"><div class="rad"><div class="tekst"><h2>${h(p.navn)}</h2><p class="inn">${h(p.tekst)}</p>
 ${p.punkter ? `<ul>${p.punkter.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : ''}${p.tall ? `<div class="tall">${p.tall.map(([t, n]) => `<p><b>${h(t)}</b>${h(n)}</p>`).join('')}</div>` : ''}
 <p class="laget">${h(p.laget)}</p><p class="knapper">${p.lenker.map(([t, l]) => `<a href="${h(l)}">${h(t)}</a>`).join('')}${p.merknad ? `<span>${h(p.merknad)}</span>` : ''}</p></div>
-${visning(p)}</div></section>`;
+${demo(p)}</div></section>`;
 
 const liten = p => {
   const inni = `${motiv(p)}<div><h3>${h(p.navn)}</h3><p>${h(p.tekst)}</p><p class="laget">${h(p.laget)}</p></div>`;
@@ -43,7 +46,7 @@ const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
 <link rel="icon" href="/ikon.svg" type="image/svg+xml"><link rel="preload" href="/skrift/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/stil.css">${ekstra}</head>`;
 
-const side = `${hode(meg.navn, `
+const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? '<link rel="stylesheet" href="/demo/demo.css"><script type="module" src="/demo/start.js"></script>' : ''}
 <meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`)}
