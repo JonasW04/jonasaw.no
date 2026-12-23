@@ -20,6 +20,20 @@ node verktoy/tolk-test.mjs             # tester tolkningen av «øving IT2805 fr
 
 Alt innhold ligger i `prosjekter.mjs`. Prosjekter i `hovedprosjekter` får hver sin store del, de i `flereProsjekter` vises som små kort. Flytt et prosjekt mellom listene for å løfte det fram eller tone det ned.
 
+## Publisering
+
+Vercel bygger og publiserer siden når noe pushes til `main`. Andre grener får sin egen forhåndsvisning.
+
+## Lag kartet og landskapene på nytt
+
+Dette trengs bare hvis kildene endrer seg. Resultatet havner i `offentlig/demo/` og legges i repoet.
+
+```sh
+node verktoy/kartdata.mjs                # kartet
+npm install --prefix .tmp playwright-core
+node verktoy/landskap.mjs "$PWD/.tmp"    # landskapene, trenger Chrome og cwebp
+```
+
 ## Hva ligger hvor
 
 | | |
@@ -28,7 +42,8 @@ Alt innhold ligger i `prosjekter.mjs`. Prosjekter i `hovedprosjekter` får hver 
 | `motiver.mjs` | Tegningene øverst på siden |
 | `bygg.mjs` | Lager HTML-en og gir filene navn som kan mellomlagres |
 | `offentlig/` | Stiler, skrifter, bilder og demoene |
-| `verktoy/` | Lager kartdata og landskap på nytt. Kildefilene deres følger ikke med i repoet |
+| `kilder/` | Rådataene til kartet og landskapene |
+| `verktoy/` | Lager kartdata og landskap på nytt fra `kilder/` |
 
 ## Kilder
 

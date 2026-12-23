@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const rot = new URL('..', import.meta.url).pathname;
 const art = JSON.parse(readFileSync(rot + 'kilder/scenery.json', 'utf8'));
 const pine = '0,0 -.13,.41 -.07,.38 -.19,.68 -.11,.65 -.23,.95 -.034,.93 -.034,1 .034,1 .034,.93 .23,.95 .11,.65 .19,.68 .07,.38 .13,.41';
-mkdirSync(rot + 'utkast/img/scene', { recursive: true });
+for (const m of ['utkast/img/scene', '.tmp']) mkdirSync(rot + m, { recursive: true });
 export function scene(s, light, fri = false) {
   const c = { ...art.details.light, ...art.palettes.light[light] };
   const lag = shapes => shapes.map(([ink, p]) => {
