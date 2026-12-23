@@ -120,3 +120,4 @@ footer p{font-size:19px}
 .penna .tekst{padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+header p,.felt p{text-wrap:balance}
