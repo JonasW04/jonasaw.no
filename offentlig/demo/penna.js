@@ -2,6 +2,8 @@
 const NS = 'http://www.w3.org/2000/svg';
 const lag = (navn, attr = {}, mor) => { const e = document.createElementNS(NS, navn); for (const k in attr) e.setAttribute(k, attr[k]); mor?.append(e); return e; };
 const X = x => 973.5 + x * 44.7, Y = y => 535.5 - y * 5.783, GR = { x: 750, y: 340, b: 447, h: 243 };
+// Kortet er større enn på skjermbildet, så det er lett å treffe, også på mobil.
+const KORT = { x: 538, y: 424, s: 1.3 };
 const R = Math.sqrt(17) / 2;
 const KURVER = [
   { f: x => x * x - 2 * x - 3, farge: '#1d4092', navn: 'y = x² − 2x − 3', merker: [[-1, 'Nullpunkt'], [0, 'Skjærer y-aksen'], [1, 'Bunnpunkt'], [3, 'Nullpunkt'], [1.5 - R, 'Skjæringspunkt'], [1.5 + R, 'Skjæringspunkt']] },
@@ -13,7 +15,7 @@ const VERKTOY = [
   ['penn', 'Penn', '<path d="M12 1.5 9.4 7.6h5.2z" fill="currentColor"/><path d="M9.3 7.6 7.2 15.8M14.7 7.6l2.1 8.2"/><rect x="4.3" y="19.6" width="15.4" height="3.8" rx="1.9" fill="#000" stroke="none"/>', 'Skriv på arket.'],
   ['markor', 'Markør', '<path d="M15.3 1.5 18.6 4.8 10.2 13.2 4.6 14.8 6.9 9.9zM13.1 3.7l3.3 3.3M6.9 9.9l3.3 3.3" stroke-width="1.5"/><path d="m4.6 14.8 1-2.2 1.3 1.5z" fill="currentColor" stroke-width="1"/><path d="M4 17.2h16" stroke-width="1.5"/><rect x="4.6" y="20.3" width="14.8" height="3" rx="1.5" fill="#f8eb9c" stroke="#2b2b28" stroke-width="1"/>', 'Merk det som er viktig.'],
   ['viskelaer', 'Viskelær', '<path d="M13.7 4.7a1.5 1.5 0 0 1 2.1 0l3.7 3.7a1.5 1.5 0 0 1 0 2.1l-8.7 8.7a1.5 1.5 0 0 1-2.1 0L5 15.5a1.5 1.5 0 0 1 0-2.1zM7.1 11.3l5.8 5.8"/>', 'Dra over en strek for å viske den ut.'],
-  ['les', 'Les av grafen', '<path d="M12.5 16.7C7.5 16.9 4 14.2 4 10.5 4 6.9 7.5 4 12 4s8 2.9 8 6.5c0 3.5-3.2 6.2-7.2 6.2-1.4 0-2.4-.6-2.4-1.5 0-1 1.2-1.6 2.5-1.6 1.9 0 3.1 1.2 3.1 2.9 0 1.5-.6 2.5-1.7 3.3"/>', 'Dra langs en kurve for å lese av punkter.'],
+  ['les', 'Les av grafen', '<path d="M12.5 16.7C7.5 16.9 4 14.2 4 10.5 4 6.9 7.5 4 12 4s8 2.9 8 6.5c0 3.5-3.2 6.2-7.2 6.2-1.4 0-2.4-.6-2.4-1.5 0-1 1.2-1.6 2.5-1.6 1.9 0 3.1 1.2 3.1 2.9 0 1.5-.6 2.5-1.7 3.3"/>', 'Dra i punktet for å lese av grafen.'],
 ];
 
 export default function start(rot) {
@@ -26,7 +28,9 @@ export default function start(rot) {
   const dekke = lag('g', {}, svg);
   lag('rect', { x: 688, y: 308, width: 552, height: 408, fill: '#fff' }, dekke);
   for (const y of [331.5, 373, 414.5, 456.5, 498, 540, 581.5, 623.5, 665, 706.5]) lag('path', { d: `M688 ${y}H1240`, stroke: '#b4c2d8', 'stroke-width': 1.5 }, dekke);
-  const kort = lag('g', { class: 'p-graf' }, svg);
+  // Blekket ligger under kortet, så grafen aldri tegnes over.
+  const streker = lag('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'p-blekk' }, svg);
+  const kort = lag('g', { class: 'p-graf', transform: `translate(${KORT.x} ${KORT.y}) scale(${KORT.s}) translate(-697 -316)` }, svg);
   lag('rect', { x: 697, y: 316, width: 536, height: 392, rx: 14, fill: '#fff', stroke: '#c9ccd0', 'stroke-width': 2 }, kort);
   const rute = lag('g', { fill: 'none', stroke: '#e4e6e8', 'stroke-width': 1.5 }, kort);
   for (let x = -5; x <= 5; x++) lag('path', { d: `M${X(x)} 340V583`, opacity: x % 2 ? .5 : 1 }, rute);
@@ -41,37 +45,58 @@ export default function start(rot) {
     return lag('path', { d, fill: 'none', stroke: k.farge, 'stroke-width': 5, 'stroke-linecap': 'round' }, kort);
   });
   for (const k of KURVER) for (const [x] of k.merker) lag('circle', { cx: X(x), cy: Y(k.f(x)), r: 4.5, fill: '#fff', stroke: '#1a7d67', 'stroke-width': 2 }, kort);
-  const sikte = lag('path', { fill: 'none', stroke: '#1a7d67', 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, kort);
-  const punkt = lag('circle', { r: 8, stroke: '#fff', 'stroke-width': 2.5 }, kort);
-  const boble = lag('g', { class: 'p-boble' }, kort), bobleBoks = lag('rect', { rx: 15, fill: '#fffaf1', 'stroke-width': 1.5 }, boble), bobleTall = tekst(0, 0, '', 'middle', boble), bobleNavn = tekst(0, 0, '', 'middle', boble, { class: 'navn' });
-  const flate = lag('rect', { ...{ x: GR.x - 12, y: GR.y - 10, width: GR.b + 24, height: GR.h + 20 }, fill: '#0000', class: 'p-flate', tabindex: 0, role: 'slider', 'aria-label': 'Punkt på grafen', 'aria-valuemin': -5, 'aria-valuemax': 5 }, kort);
-  const lukk = lag('g', { class: 'p-lukk', role: 'button', tabindex: 0, 'aria-label': 'Lukk grafen' }, kort);
-  lag('circle', { cx: 1200, cy: 349, r: 34, fill: '#0000' }, lukk); lag('circle', { cx: 1200, cy: 349, r: 18, fill: '#222' }, lukk); lag('path', { d: 'm1193 342 14 14m0-14-14 14', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round' }, lukk);
+  const lukk = document.createElement('button'), peker = document.createElement('div');
+  Object.assign(lukk, { type: 'button', className: 'p-lukk', innerHTML: ikon('<path d="m7 7 10 10M17 7 7 17" stroke-width="3"/>') }); lukk.setAttribute('aria-label', 'Lukk grafen');
+  peker.className = 'p-peker'; peker.tabIndex = 0;
+  for (const [n, v] of Object.entries({ role: 'slider', 'aria-label': 'Punkt på grafen', 'aria-valuemin': -5, 'aria-valuemax': 5 })) peker.setAttribute(n, v);
+  peker.innerHTML = `<i class="p-lodd"></i><i class="p-vann"></i><b class="p-punkt">${ikon('<path d="m4.5 9-3 3 3 3M19.5 9l3 3-3 3" stroke-width="1.5"/>')}</b><div class="p-boble"><span></span><small></small></div>`;
+  const pst = (n, av) => `${n / av * 100}%`, paaArk = (x, y) => [KORT.x + (x - 697) * KORT.s, KORT.y + (y - 316) * KORT.s], [ox, oy] = paaArk(GR.x, GR.y), [lx, ly] = paaArk(1200, 349);
+  Object.assign(peker.style, { left: pst(ox, 1300), top: pst(oy, 1733), width: pst(GR.b * KORT.s, 1300), height: pst(GR.h * KORT.s, 1733) });
+  Object.assign(lukk.style, { left: pst(lx, 1300), top: pst(ly, 1733) });
+  skjerm.append(peker, lukk);
+  const [lodd, vann, punkt, boble] = peker.children, [bobleTall, bobleNavn] = boble.children;
 
-  let kurve = 1, px = .53;
-  function vis(x, i = kurve) {
-    kurve = i; px = Math.max(-5, Math.min(5, x));
-    const k = KURVER[i], m = k.merker.reduce((b, q) => Math.abs(q[0] - px) < Math.abs((b?.[0] ?? 99) - px) ? q : b, null), treff = m && Math.abs(m[0] - px) < .13 ? m : null;
-    const vx = treff ? treff[0] : px, vy = k.f(vx), sx = X(vx), sy = Y(vy);
-    sikte.setAttribute('d', `M${sx} 340V583M750 ${sy}H1197`); punkt.setAttribute('cx', sx); punkt.setAttribute('cy', sy); punkt.setAttribute('fill', k.farge);
-    bobleTall.textContent = `(${tall(vx)}, ${tall(vy)})`.replace(', ', '; '); bobleNavn.textContent = treff ? treff[1] : '';
-    const b = treff ? 176 : 156, hoyde = treff ? 52 : 30, bx = Math.max(752, Math.min(1192 - b, sx + 14)), oppe = sy - hoyde - 14 > 338, by = oppe ? sy - hoyde - 14 : sy + 14;
-    for (const [n, v] of Object.entries({ x: bx, y: by, width: b, height: hoyde, stroke: k.farge })) bobleBoks.setAttribute(n, v);
-    bobleTall.setAttribute('x', bx + b / 2); bobleTall.setAttribute('y', by + 21); bobleNavn.setAttribute('x', bx + b / 2); bobleNavn.setAttribute('y', by + 42);
-    linjer.forEach((l, n) => l.setAttribute('stroke-width', n === i ? 6 : 4));
-    flate.setAttribute('aria-valuenow', px.toFixed(2)); flate.setAttribute('aria-valuetext', `${k.navn}: ${bobleTall.textContent} ${bobleNavn.textContent}`);
+  // Bare flytting av egne lag her, ingenting som må tegnes på nytt. Høyst én oppdatering per bilde på skjermen.
+  let drar = null, kurve = 0, px = -2.2, B = 0, H = 0, venter = 0, rort = false;
+  function flytt() {
+    venter = 0; if (!B) return;
+    const k = KURVER[kurve], m = k.merker.reduce((b, q) => Math.abs(q[0] - px) < Math.abs(b[0] - px) ? q : b), treff = Math.abs(m[0] - px) < .08 ? m : null;
+    const vx = treff ? treff[0] : px, vy = k.f(vx), x = (X(vx) - GR.x) / GR.b * B, y = (Y(vy) - GR.y) / GR.h * H;
+    lodd.style.transform = `translate3d(${x}px,0,0)`; vann.style.transform = `translate3d(0,${y}px,0)`; punkt.style.transform = `translate3d(${x}px,${y}px,0)`;
+    const t = `(${tall(vx)}; ${tall(vy)})`, n = rort && treff ? treff[1] : '';
+    if (bobleTall.textContent !== t) bobleTall.textContent = t; if (bobleNavn.textContent !== n) { bobleNavn.textContent = n; boble.classList.toggle('hoy', !!n); }
+    // Fast bredde i stil.css, så bobla kan plasseres uten å måle den.
+    const halv = BOBLE / 2, bx = Math.max(halv - 14, Math.min(B - halv + 14, x)), opp = y > (n ? 40 : 22);
+    boble.style.transform = `translate3d(${bx}px,${y + (opp ? -16 : 16)}px,0) translate(-50%,${opp ? '-100%' : '0'})`;
+    if (!drar) si(k, vx, vy, treff);
   }
+  // Skjermlesere får verdien når punktet er sluppet, ikke for hvert bilde.
+  const si = (k, x, y, treff) => { peker.setAttribute('aria-valuenow', px.toFixed(2)); peker.setAttribute('aria-valuetext', `${k.navn}: (${tall(x)}; ${tall(y)}) ${treff ? treff[1] : ''}`); };
+  const BOBLE = 104;
+  const vis = (x, i = kurve) => { if (i !== kurve) { linjer.forEach((l, n) => l.setAttribute('stroke-width', n === i ? 6 : 4)); peker.style.setProperty('--f', KURVER[i].farge); } kurve = i; px = Math.max(-5, Math.min(5, x)); venter ||= requestAnimationFrame(flytt); };
+  const ta = () => { stopp(); if (!rort) { rort = true; peker.classList.add('rort'); } };
+  new ResizeObserver(([e]) => { B = e.contentRect.width; H = e.contentRect.height; flytt(); }).observe(peker);
+
+  // Punktet kan alltid dras, uansett hvilket verktøy som er valgt.
+  const tilX = e => (e.clientX - drar.v) / B * GR.b / 44.7 + (GR.x - 973.5) / 44.7;
+  peker.addEventListener('pointerdown', e => {
+    if (e.button || drar) return; e.preventDefault(); peker.focus({ preventScroll: true }); ta();
+    const r = peker.getBoundingClientRect(); drar = { id: e.pointerId, v: r.left }; peker.setPointerCapture(e.pointerId); peker.classList.add('drar');
+    const x = tilX(e), y = GR.y + (e.clientY - r.top) / H * GR.h, avst = KURVER.map(k => Math.abs(Y(k.f(x)) - y)), paaPunkt = Math.hypot(X(px) - X(x), Y(KURVER[kurve].f(px)) - y) < 34;
+    vis(x, paaPunkt ? kurve : avst[0] < avst[1] ? 0 : 1);
+  });
+  peker.addEventListener('pointermove', e => { if (drar?.id === e.pointerId) vis(tilX(e)); });
+  for (const n of ['pointerup', 'pointercancel']) peker.addEventListener(n, e => { if (drar?.id === e.pointerId) { drar = null; peker.classList.remove('drar'); vis(px); } });
 
   // Streker og angring. Hvert steg er en kopi av hele arket.
   // Strekene klippes hver for seg ved arkkanten; klippes hele gruppen, slutter markøren å blande seg med teksten under.
   const ARK = { x: 33, y: 101, width: 1234, height: 1632 };
   lag('rect', ARK, lag('clipPath', { id: 'p-arkkant' }, svg));
-  const streker = lag('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
   let ark = { s: [], graf: true }, fortid = [], fremtid = [], verktoy = 'les', aktiv = null;
   const linje = p => p.length < 3 ? `M${p[0]}L${p.at(-1)[0] + .1} ${p.at(-1)[1]}` : p.slice(1, -1).reduce((d, q, i) => d + `Q${q} ${(q[0] + p[i + 2][0]) / 2} ${(q[1] + p[i + 2][1]) / 2}`, `M${p[0]}`) + `L${p.at(-1)}`;
   const strek = s => lag('path', { d: linje(s.p), 'clip-path': 'url(#p-arkkant)', ...(s.m ? { stroke: '#f6d44a', 'stroke-width': 30, style: 'mix-blend-mode:multiply', opacity: .75 } : { stroke: '#16181b', 'stroke-width': 6 }) }, streker);
   function tegn() {
-    streker.replaceChildren(); ark.s.forEach(strek); kort.style.display = ark.graf ? '' : 'none';
+    streker.replaceChildren(); ark.s.forEach(strek); kort.style.display = ark.graf ? '' : 'none'; peker.hidden = lukk.hidden = !ark.graf;
     el('angre').disabled = !fortid.length; el('gjenta').disabled = !fremtid.length;
   }
   const lagre = ny => { fortid.push(ark); fremtid = []; ark = ny; tegn(); };
@@ -97,20 +122,13 @@ export default function start(rot) {
   svg.addEventListener('pointerdown', e => {
     if (e.button || aktiv) return; stopp();
     const p = sted(e);
-    if (verktoy === 'les') {
-      if (e.target !== flate) return;
-      const x = (p[0] - 973.5) / 44.7, avst = KURVER.map(k => Math.abs(Y(k.f(x)) - p[1]));
-      aktiv = { id: e.pointerId, les: true }; vis(x, avst[0] < avst[1] ? 0 : 1);
-    } else {
-      if (e.target.closest('.p-lukk') || p[0] < ARK.x || p[0] > ARK.x + ARK.width || p[1] < ARK.y) return;
+    if (verktoy === 'les' || e.target.closest('.p-graf') || p[0] < ARK.x || p[0] > ARK.x + ARK.width || p[1] < ARK.y) return;
       e.preventDefault(); aktiv = { id: e.pointerId, s: { p: [p], m: verktoy === 'markor' } };
       if (verktoy === 'viskelaer') visk(p); else aktiv.el = strek(aktiv.s);
-    }
     svg.setPointerCapture(e.pointerId);
   });
   svg.addEventListener('pointermove', e => {
     if (aktiv?.id !== e.pointerId) return;
-    if (aktiv.les) return vis((sted(e)[0] - 973.5) / 44.7);
     for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
       const p = sted(q); if (verktoy === 'viskelaer') { visk(p); continue; }
       const f = aktiv.s.p.at(-1); if (Math.hypot(p[0] - f[0], p[1] - f[1]) > 2.5) aktiv.s.p.push(p);
@@ -119,23 +137,21 @@ export default function start(rot) {
   });
   const slipp = e => { if (aktiv?.id !== e.pointerId) return; const a = aktiv; aktiv = null; if (a.el) lagre({ ...ark, s: [...ark.s, a.s] }); };
   svg.addEventListener('pointerup', slipp); svg.addEventListener('pointercancel', slipp);
-  const lukkGraf = () => { lagre({ ...ark, graf: false }); };
-  lukk.addEventListener('click', lukkGraf); lukk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lukkGraf(); el('angre').focus(); } });
-  flate.addEventListener('keydown', e => {
-    const s = { ArrowLeft: -.1, ArrowRight: .1 }[e.key];
-    if (s) { e.preventDefault(); stopp(); vis(Math.round((px + s) * 10) / 10); }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stopp(); vis(px, 1 - kurve); }
+  lukk.addEventListener('click', () => { lagre({ ...ark, graf: false }); el('angre').focus({ preventScroll: true }); });
+  peker.addEventListener('keydown', e => {
+    const steg = { ArrowLeft: -.1, ArrowRight: .1 }[e.key], bytt = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    if (!steg && !bytt) return; e.preventDefault(); ta(); if (steg) vis(Math.round((px + steg) * 10) / 10); else vis(px, 1 - kurve);
   });
 
-  // Et lite sveip langs parabelen første gang den vises, så man ser at den lever.
-  let sveip = 0; const stopp = () => { cancelAnimationFrame(sveip); sveip = -1; };
-  vis(.53, 1); velg('les'); tegn();
+  // Ett lite dytt første gang grafen vises, ikke mer. De små pilene ved punktet står til noen har dratt i det.
+  let sveip = 0; const stopp = () => { if (sveip > 0) cancelAnimationFrame(sveip); sveip = -1; };
+  linjer[0].setAttribute('stroke-width', 6); linjer[1].setAttribute('stroke-width', 4); velg('les'); tegn(); vis(-2.2);
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const se = new IntersectionObserver(([t]) => {
-      if (!t.isIntersecting) return; se.disconnect(); if (sveip < 0) return;
-      let t0; const steg = n => { t0 ??= n; const p = Math.min(1, (n - t0) / 2600), g = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; vis(-3.4 + g * 4.4, 0); if (p < 1 && sveip >= 0) sveip = requestAnimationFrame(steg); };
+      if (!t.isIntersecting) return; se.disconnect(); if (rort) return;
+      let t0; const steg = n => { t0 ??= n; const p = Math.min(1, (n - t0) / 1100); px = -2.2 + Math.sin(p * Math.PI) ** 2 * .7; sveip = p < 1 ? requestAnimationFrame(steg) : -1; flytt(); };
       sveip = requestAnimationFrame(steg);
     }, { threshold: .9 });
-    se.observe(flate);
+    se.observe(peker);
   }
 }

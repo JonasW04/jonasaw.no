@@ -32,7 +32,7 @@ export const hovedprosjekter = [
     motiv: 'integral',
     // visning: 'ipad' (ett bilde), 'telefoner' (to bilder) eller 'vindu' (ett bilde)
     visning: 'ipad',
-    demo: ['penna', 'Dra langs grafen, eller velg pennen og skriv.'],
+    demo: ['penna', 'Dra i punktet på grafen, eller velg pennen og skriv.'],
     bilder: [['penna-ipad-1.webp', 1300, 1733, 'Penna på iPad med en likning, grafen til den og en utregning steg for steg']],
   },
   {
