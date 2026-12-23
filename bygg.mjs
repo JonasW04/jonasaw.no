@@ -1,0 +1,63 @@
+// Bygger siden til dist/. Ingen avhengigheter: node bygg.mjs
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { meg, hovedprosjekter, flereProsjekter } from './prosjekter.mjs';
+import { motiver } from './motiver.mjs';
+
+const rot = new URL('.', import.meta.url).pathname;
+const url = 'https://jonasaw.no';
+const h = s => String(s).replace(/[&<>"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[t]).replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0');
+const motiv = p => {
+  if (p.motiv && !motiver[p.motiv]) throw new Error(`${p.navn}: fant ikke motivet «${p.motiv}» i motiver.mjs`);
+  return motiver[p.motiv] ?? `<span class="motiv bokstav" aria-hidden="true">${h(p.navn[0])}</span>`;
+};
+const bilde = ([fil, b, hoyde, alt], forst) => {
+  if (!existsSync(`${rot}offentlig/img/${fil}`)) throw new Error(`Bildet offentlig/img/${fil} finnes ikke`);
+  return `<img src="/img/${fil}" width="${b}" height="${hoyde}" alt="${h(alt)}"${forst ? '' : ' loading="lazy"'} decoding="async">`;
+};
+const farger = ([bg, ink, knapp, knappInk], ekstra = '') => `--bg:${bg};--ink:${ink}${knapp ? `;--knapp:${knapp};--knappink:${knappInk}` : ''}${ekstra}`;
+
+const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.feltfarge ?? p.farger[0], p.farger[1]], `;--skrift:${h(p.skrift)}`)}">${p.id === 'varde' ? '' : motiv(p)}<b>${h(p.navn)}</b><span>${h(p.kort)}</span></a>`;
+
+const visning = p => {
+  const b = p.bilder.map((x, i) => bilde(x, false));
+  if (p.visning === 'telefoner') return `<div class="telefoner">${b.map(x => `<div class="iphone">${x}</div>`).join('')}</div>`;
+  if (p.visning === 'ipad' || p.visning === 'vindu') return `<div class="${p.visning}">${b[0]}</div>`;
+  throw new Error(`${p.navn}: ukjent visning «${p.visning}»`);
+};
+
+const stor = p => `<section class="stor ${p.id}" id="${p.id}" style="${farger(p.farger, `;--skrift:${h(p.skrift)}`)}"><div class="rad"><div class="tekst"><h2>${h(p.navn)}</h2><p class="inn">${h(p.tekst)}</p>
+${p.punkter ? `<ul>${p.punkter.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : ''}${p.tall ? `<div class="tall">${p.tall.map(([t, n]) => `<p><b>${h(t)}</b>${h(n)}</p>`).join('')}</div>` : ''}
+<p class="laget">${h(p.laget)}</p><p class="knapper">${p.lenker.map(([t, l]) => `<a href="${h(l)}">${h(t)}</a>`).join('')}${p.merknad ? `<span>${h(p.merknad)}</span>` : ''}</p></div>
+${visning(p)}</div></section>`;
+
+const liten = p => {
+  const inni = `${motiv(p)}<div><h3>${h(p.navn)}</h3><p>${h(p.tekst)}</p><p class="laget">${h(p.laget)}</p></div>`;
+  return `<li style="${farger(p.farger)}">${p.lenke ? `<a href="${h(p.lenke)}">${inni}</a>` : `<div class="u">${inni}</div>`}</li>`;
+};
+
+const lenker = `<a href="${meg.github}">GitHub</a><a href="${meg.linkedin}">LinkedIn</a><a href="mailto:${meg.epost}">${meg.epost}</a>`;
+const beskrivelse = `${meg.navn} lager apper og nettjenester: ${hovedprosjekter.map(p => p.navn).join(', ').replace(/, ([^,]*)$/, ' og $1')}.`;
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: meg.navn, url, email: `mailto:${meg.epost}`, sameAs: [meg.github, meg.linkedin], affiliation: { '@type': 'CollegeOrUniversity', name: 'NTNU' } };
+const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><title>${h(tittel)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
+<link rel="icon" href="/ikon.svg" type="image/svg+xml"><link rel="preload" href="/skrift/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/stil.css">${ekstra}</head>`;
+
+const side = `${hode(meg.navn, `
+<meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
+<meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`)}
+<body><div class="topp"><header><div><h1>${h(meg.navn)}</h1><p>${h(meg.intro)}</p></div><nav aria-label="Kontakt">${lenker}</nav></header>
+<nav class="felter" aria-label="Hovedprosjekter">${hovedprosjekter.map(felt).join('')}</nav></div>
+<main>${hovedprosjekter.map(stor).join('\n')}
+${flereProsjekter.length ? `<section class="flere" id="flere"><div class="bredde"><h2>Flere prosjekter</h2><ul>${flereProsjekter.map(liten).join('\n')}</ul></div></section>` : ''}</main>
+<footer id="kontakt"><div class="bredde"><h2>Ta gjerne kontakt</h2><p>${lenker}</p></div></footer></body></html>`;
+
+rmSync(`${rot}dist`, { recursive: true, force: true });
+mkdirSync(`${rot}dist`);
+cpSync(`${rot}offentlig`, `${rot}dist`, { recursive: true });
+writeFileSync(`${rot}dist/index.html`, side);
+writeFileSync(`${rot}dist/404.html`, `${hode('Fant ikke siden')}<body class="mangler"><main><h1>Denne siden finnes ikke</h1><p><a href="/">Til forsiden</a></p></main></body></html>`);
+writeFileSync(`${rot}dist/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\n`);
+writeFileSync(`${rot}dist/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url}/</loc></url></urlset>`);
+console.log(`Bygget: ${hovedprosjekter.length} hovedprosjekter, ${flereProsjekter.length} mindre`);
