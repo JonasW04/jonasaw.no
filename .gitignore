@@ -5,3 +5,4 @@ kilder
 skjermbilder
 utkast
 .DS_Store
+.env*
