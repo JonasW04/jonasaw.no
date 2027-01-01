@@ -59,4 +59,5 @@ node verktoy/bybilder.mjs "$PWD/.tmp"                  # trenger Chrome og playw
 
 - Stedene og åpningstidene i demoen av leseplasser.no er hentet fra de samme byfilene som siden bruker.
 - Husene, veiene, vannet og trærne i 3D-byene er fra [Overture Maps](https://overturemaps.org), som bygger på © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragsyterne (ODbL). Høydene er Mapzens terrengfliser med data fra Kartverket. Hvilke vinduer som lyser, er tilfeldig.
+- Hvor fullt det er i demoen, er oppdiktet og merket som eksempeltall. Tallene lages av `belegg` i `offentlig/demo/lese.js`.
 - Skriftene Figtree, Nunito og STIX Two Text er lisensiert under SIL Open Font License.

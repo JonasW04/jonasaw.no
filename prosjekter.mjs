@@ -77,7 +77,7 @@ export const hovedprosjekter = [
     skrift: '800 1em Figtree, system-ui, sans-serif',
     motiv: 'leseplasser',
     visning: 'vindu',
-    demo: ['lese', 'Dra i klokka eller snu byen. Trykk på et sted for å fly dit.'],
+    demo: ['lese', 'Dra i klokka og se stedene fylles opp. Trykk på et sted for å fly dit.'],
     bilder: [['leseplasser.png', 1200, 900, 'Liste over leseplasser i Trondheim med åpningstid og adgang']],
   },
 ];

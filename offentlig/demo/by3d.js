@@ -48,20 +48,22 @@ void main(){
 
 const HUS_V = `${FELLES}
 layout(location=0) in vec3 pos; layout(location=1) in vec3 normal; layout(location=2) in vec3 vegg; layout(location=3) in vec3 hus;
-uniform sampler2D steder; uniform float valgt; out vec3 verden, n; out vec3 flate; flat out float fro; flat out vec4 sted; flat out float er;
+uniform sampler2D steder; uniform float valgt; out vec3 verden, n; out vec3 flate; flat out float fro; flat out vec4 sted; flat out vec2 fylt; flat out float er;
 void main(){
   float t=sprett(stig(hus.xy)); vec3 p=pos; p.z=mix(vegg.z-1.,pos.z,t); int nr=int(hus.z+.5);
   verden=p; n=normal; flate=vec3(vegg.x,pos.z-vegg.z,vegg.y); fro=fract(sin(dot(hus.xy,vec2(12.9898,78.233)))*43758.5453);
-  sted=nr>0?texelFetch(steder,ivec2(nr-1,0),0):vec4(0); er=nr>0&&abs(float(nr)-valgt)<.5?1.:0.;
+  sted=nr>0?texelFetch(steder,ivec2(nr-1,0),0):vec4(0); fylt=nr>0?texelFetch(steder,ivec2(nr-1,1),0).rg:vec2(0); er=nr>0&&abs(float(nr)-valgt)<.5?1.:0.;
   gl_Position=t<=0.?vec4(2.,2.,2.,1.):kamera*vec4(p,1.);
 }`;
 const HUS_F = `${FELLES}${FARGE}
-in vec3 n; in vec3 flate; flat in float fro; flat in vec4 sted; flat in float er;
+in vec3 n; in vec3 flate; flat in float fro; flat in vec4 sted; flat in vec2 fylt; flat in float er;
 float slump(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7))+fro*91.)*43758.5453); }
 void main(){
   vec3 N=normalize(n); bool tak=flate.z>.5;
   vec3 farge=tak?mix(vec3(.985,.975,.955),mix(vec3(.93,.80,.72),vec3(.86,.86,.87),step(.5,fro)),step(1.5,flate.z)*.75):vec3(.975,.965,.945)-fro*.04;
-  if(sted.a>0.) farge=mix(farge,sted.rgb,tak?.96:.82);
+  // Huset fylles nedenfra etter hvor fullt det er, og taket får mer farge.
+  float fyll=tak?.50+.48*fylt.y:mix(.34,.94,1.-smoothstep(-.25,.25,flate.y-fylt.x*128.));
+  if(sted.a>0.) farge=mix(farge,sted.rgb,fyll);
   vec3 c=belys(farge,N); if(!tak) c*=mix(.80,1.,smoothstep(0.,9.,flate.y));
   if(!tak){
     vec2 rute=vec2(flate.x/3.4,(flate.y-.6)/3.1), i=floor(rute), f=fract(rute); float bredt=max(fwidth(rute.x),fwidth(rute.y));
@@ -71,7 +73,7 @@ void main(){
     c=mix(c,vec3(.98,.80,.58),natt*.30*(1.-smoothstep(0.,11.,flate.y)));
     c=mix(c,mix(vec3(1.,.84,.50),sted.rgb+.25,step(.01,sted.a)*.5),natt*mix(.75*pa,vindu*pa,skarp));
   }
-  if(sted.a>0.) c=mix(c,sted.rgb*mix(1.,tak?1.02:.86,natt),sted.a*natt*.86);
+  if(sted.a>0.) c=mix(c,sted.rgb*mix(1.,tak?1.02:.86,natt),sted.a*natt*.86*fyll);
   c=mix(c,mix(c,vec3(1.),.22),er); ferdig(c,1.);
 }`;
 
@@ -141,7 +143,7 @@ async function lesBy(slug) {
     } else for (const slutt = t + (n - 2) * 3; t < slutt && t < nTri; t += 3) {
       const q = [0, 1, 2].map(k => [...xy[tri[t + k]], topp]); if (kryss(minus(q[1], q[0]), minus(q[2], q[0]))[2] < 0) q.reverse(); flate(q, 1);
     }
-    husene.push({ x: mx, y: my, topp, start, antall: p / 12 - start });
+    husene.push({ x: mx, y: my, topp, hoy: gesims - bunn, start, antall: p / 12 - start });
   }
   const traer = new Float32Array(nTre * 3); for (let i = 0; i < nTre; i++) traer.set([tx(i) / 4, ty(i) / 4, z(tx(i) / 4, ty(i) / 4)], i * 3);
   return { slug, R, z, bakke, bi, punkter: punkter.subarray(0, p), husene, traer, bilde };
@@ -186,19 +188,20 @@ export function lagScene(lerret, { tegnet, rolig }) {
   const kjegleB = buffer(kjegle), firkantB = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), gloB = gl.createBuffer(), stedT = tekstur(4, null, 0, 0, gl.NEAREST), gloVao = gl.createVertexArray();
   gl.bindVertexArray(gloVao); gl.bindBuffer(gl.ARRAY_BUFFER, firkantB); felt(0, 2, 2, 0); gl.bindBuffer(gl.ARRAY_BUFFER, gloB); felt(1, 3, 7, 0, 1); felt(2, 4, 7, 3, 1); gl.bindVertexArray(null);
 
-  let by = null, nett = null, steder = [], glorier = 0, venter = 0, skyggeGammel = true, synlig = true, matrise = new Float32Array(16), generasjon = 0;
+  let by = null, nett = null, steder = [], glorier = 0, venter = 0, skyggeGammel = true, synlig = true, matrise = new Float32Array(16), generasjon = 0, skyggeSol = [0, 0, 0], solM = null;
   // Alt som glir, har en verdi nå og et mål: [fra, til, start, varighet]
   const verdi = { x: 0, y: 0, avstand: 3000, retning: 0, tilt: .8, natt: 0, varme: 0, solH: .6, solR: 2.6, vekst: 0 }, baner = new Map();
   const be = () => { if (!venter && synlig) venter = requestAnimationFrame(tegn); };
-  function gli(mal, ms) {
+  function gli(mal, ms, jevnt = false) {
     for (const [k, til] of Object.entries(mal)) {
       let t = til; if (k === 'retning' || k === 'solR') t = verdi[k] + (((til - verdi[k]) % TAU) + TAU * 1.5) % TAU - Math.PI;
-      if (rolig || !ms) { verdi[k] = t; baner.delete(k); } else if (Math.abs(t - verdi[k]) > 1e-5) baner.set(k, [verdi[k], t, performance.now(), ms]); else baner.delete(k);
+      if (rolig || !ms) { verdi[k] = t; baner.delete(k); } else if (Math.abs(t - verdi[k]) > 1e-5) baner.set(k, [verdi[k], t, performance.now(), ms, jevnt]); else baner.delete(k);
     }
-    skyggeGammel = true; be();
+    be();
   }
 
   function last(b) {
+    skyggeGammel = true;
     if (nett) { nett.buffere.forEach(x => gl.deleteBuffer(x)); nett.vaoer.forEach(x => gl.deleteVertexArray(x)); nett.teksturer.forEach(x => gl.deleteTexture(x)); }
     const nr = new Map(); steder.forEach((s, i) => { if (s.hus >= 0 && !nr.has(s.hus)) nr.set(s.hus, i + 1); });
     b.husene.forEach((h, i) => { const v = nr.get(i) ?? 0; for (let k = h.start; k < h.start + h.antall; k++) b.punkter[k * 12 + 11] = v; });
@@ -223,10 +226,12 @@ export function lagScene(lerret, { tegnet, rolig }) {
   }
   function tegn() {
     venter = 0; if (!by || !nett || !synlig || gl.isContextLost()) return;
-    const na = performance.now(); let solEndret = false;
-    for (const [k, [a, b, start, ms]] of baner) { const t = klem((na - start) / ms, 0, 1); verdi[k] = bland(a, b, k === 'vekst' ? t : myk(t)); if (k === 'solH' || k === 'solR' || k === 'vekst') solEndret = true; if (t >= 1) baner.delete(k); }
+    const na = performance.now();
+    for (const [k, [a, b, start, ms, jevnt]] of baner) { const t = klem((na - start) / ms, 0, 1); verdi[k] = bland(a, b, k === 'vekst' || jevnt ? t : myk(t)); if (k === 'vekst') skyggeGammel = true; if (t >= 1) baner.delete(k); }
     const sv = solvektor(), k = kameraet(), S = by.R * 1.02;
-    const solM = gang(new Float32Array([1 / S, 0, 0, 0, 0, 1 / S, 0, 0, 0, 0, -1 / (S * 1.6), 0, 0, 0, -1, 1]), sePa(sv.map(x => x * S * 1.6), [0, 0, 0]));
+    // Skyggene tegnes bare på nytt når sola har flyttet seg merkbart.
+    if (Math.hypot(...sv.map((v, i) => v - skyggeSol[i])) > .02) skyggeGammel = true;
+    if (skyggeGammel) { skyggeSol = sv; solM = gang(new Float32Array([1 / S, 0, 0, 0, 0, 1 / S, 0, 0, 0, 0, -1 / (S * 1.6), 0, 0, 0, -1, 1]), sePa(sv.map(x => x * S * 1.6), [0, 0, 0])); }
     const bruk = pr => { const { p, u } = pr; gl.useProgram(p);
       gl.uniformMatrix4fv(u.kamera, false, pr.skygge ? solM : k.m); gl.uniformMatrix4fv(u.sol ?? null, false, solM); gl.uniform3fv(u.solretning ?? null, sv); gl.uniform3fv(u.oye ?? null, k.oye); gl.uniform3f(u.fokus ?? null, verdi.x, verdi.y, rekkevidde());
       for (const n of ['natt', 'varme', 'vekst']) gl.uniform1f(u[n] ?? null, verdi[n]); gl.uniform1f(u.radius ?? null, by.R); gl.uniform1f(u.valgt ?? null, valgtNr);
@@ -234,11 +239,11 @@ export function lagScene(lerret, { tegnet, rolig }) {
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
     nett.teksturer.forEach((t, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, stedT);
     const [vB, vH, vT] = nett.vaoer;
-    if (skyggeGammel || solEndret) {
+    if (skyggeGammel) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, ramme); gl.viewport(0, 0, SK, SK); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
       P.husSkygge.skygge = P.treSkygge.skygge = true;
       bruk(P.husSkygge); gl.bindVertexArray(vH); gl.drawArrays(gl.TRIANGLES, 0, nett.nH); bruk(P.treSkygge); gl.bindVertexArray(vT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, nett.nT);
-      gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); skyggeGammel = baner.has('solH') || baner.has('solR') || baner.has('vekst');
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); skyggeGammel = false;
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, skygge);
     gl.viewport(0, 0, lerret.width, lerret.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -254,7 +259,6 @@ export function lagScene(lerret, { tegnet, rolig }) {
   }
 
   let valgtNr = 0;
-  const stedFarger = new Float32Array(256 * 4);
   const api = {
     verdi, gli, be,
     /** steder: [{ x, y, hus }]. Huset de ligger i, får fargen til det første stedet der. */
@@ -263,12 +267,12 @@ export function lagScene(lerret, { tegnet, rolig }) {
       const [b] = await Promise.all([hentBy(slug), new Promise(f => setTimeout(f, by && !rolig ? 430 : 0))]); if (g !== generasjon) return false;
       by = b; valgtNr = 0; steder = nye.map(s => ({ ...s, z: s.hus >= 0 ? b.husene[s.hus].topp : b.z(s.x, s.y) + 4 })); last(b); verdi.vekst = 0; baner.delete('vekst'); gli({ vekst: 1 }, 1500); return true;
     },
-    /** farger: [r, g, b, styrke] per sted i samme rekkefølge, 0 til 1. */
+    /** farger: [r, g, b, styrke, hvor fullt] per sted i samme rekkefølge, 0 til 1. */
     fargelegg(farger) {
-      const byte = new Uint8Array(256 * 4), glo = [], delt = new Map(); stedFarger.fill(0);
+      const byte = new Uint8Array(256 * 8), glo = [], delt = new Map();
       steder.forEach((s, i) => { const f = farger[i]; if (!f) return; const n = s.hus >= 0 ? steder.findIndex(t => t.hus === s.hus) : i, d = delt.get(n); if (!d || f[3] > d[3]) delt.set(n, f); });
-      for (const [n, f] of delt) { byte.set(f.map(v => Math.round(v * 255)), n * 4); if (f[3] > .5) glo.push(steder[n].x, steder[n].y, steder[n].z, ...f); }
-      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, stedT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, byte);
+      for (const [n, f] of delt) { const full = f[4] ?? 1, hoy = steder[n].hus >= 0 ? by.husene[steder[n].hus].hoy : 0; byte.set([...f.slice(0, 4).map(v => Math.round(v * 255))], n * 4); byte.set([Math.round(Math.min(1, full * hoy / 128) * 255), Math.round(full * 255)], (256 + n) * 4); if (f[3] > .5) glo.push(steder[n].x, steder[n].y, steder[n].z, ...f.slice(0, 4)); }
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, stedT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, byte);
       gl.bindBuffer(gl.ARRAY_BUFFER, gloB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(glo), gl.DYNAMIC_DRAW); glorier = glo.length / 7; be();
     },
     velg(i) { const s = steder[i]; valgtNr = !s ? 0 : s.hus >= 0 ? steder.findIndex(t => t.hus === s.hus) + 1 : 0; be(); },
