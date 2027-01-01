@@ -21,7 +21,7 @@ float kant(){ return utsnitt(verden.xy); }
 vec3 belys(vec3 farge, vec3 n){
   float l=lysfra(n), himmel=.5+.5*n.z;
   vec3 dag=farge*(mix(vec3(.50,.55,.68),vec3(.70,.75,.86),himmel)+mix(vec3(.46,.42,.34),vec3(.62,.44,.22),varme)*l);
-  vec3 kveld=farge*(mix(vec3(.075,.090,.19),vec3(.125,.155,.30),himmel)+vec3(.17,.20,.32)*l);
+  vec3 kveld=farge*(mix(vec3(.36,.39,.55),vec3(.49,.53,.70),himmel)+vec3(.20,.20,.20)*l);
   return mix(dag,kveld,natt);
 }
 void ferdig(vec3 c, float a){ a*=kant(); ut=vec4(c*a,a); }`;
@@ -38,11 +38,11 @@ void main(){
   mark=mix(mark,vec3(1.),vei*.85*(1.-natt*.7));
   vec3 c=belys(mark,N);
   vec3 blikk=normalize(oye-verden); float glans=pow(1.-max(blikk.z,0.),3.);
-  vec3 sjo=mix(mix(vec3(.60,.80,.90),vec3(.80,.91,.96),glans),mix(vec3(.045,.075,.18),vec3(.16,.22,.42),glans),natt);
+  vec3 sjo=mix(mix(vec3(.60,.80,.90),vec3(.80,.91,.96),glans),mix(vec3(.37,.47,.66),vec3(.60,.67,.82),glans),natt);
   sjo*=mix(.86+.14*lysfra(vec3(0,0,1))/max(solretning.z,.05),1.,natt); sjo=mix(sjo,vec3(1.,.80,.58),varme*glans*.8*(1.-natt));
   c=mix(c,sjo,v*(1.-vei*.9));
   float lykt=max(0.,textureLod(veier,uv,3.5).r-.04);
-  c+=natt*(vei*vei*vec3(1.,.62,.26)*.55+lykt*vec3(1.,.50,.16)*.62*(1.-v));
+  c=mix(c,vec3(1.,.87,.62),natt*clamp(vei*vei*.9+lykt*.7*(1.-v),0.,.92));
   ferdig(c,1.);
 }`;
 
@@ -68,8 +68,8 @@ void main(){
     float vindu=step(.24,f.x)*step(f.x,.76)*step(.28,f.y)*step(f.y,.78), skarp=1.-smoothstep(.3,.9,bredt);
     float pa=step(sted.a>0.?.25:.66,slump(i));
     c=mix(c,c*mix(vec3(.80,.85,.92),vec3(.7),natt),vindu*skarp*(1.-natt));
-    c+=natt*vec3(1.,.52,.18)*.16*(1.-smoothstep(0.,11.,flate.y));
-    c+=natt*mix(.95*pa+.06,vindu*pa*1.25,skarp)*mix(vec3(1.,.70,.33),sted.rgb*1.1+.25,step(.01,sted.a)*.5);
+    c=mix(c,vec3(.98,.80,.58),natt*.30*(1.-smoothstep(0.,11.,flate.y)));
+    c=mix(c,mix(vec3(1.,.84,.50),sted.rgb+.25,step(.01,sted.a)*.5),natt*mix(.75*pa,vindu*pa,skarp));
   }
   if(sted.a>0.) c=mix(c,sted.rgb*mix(1.,tak?1.02:.86,natt),sted.a*natt*.86);
   c=mix(c,mix(c,vec3(1.),.22),er); ferdig(c,1.);
@@ -87,7 +87,7 @@ const GLO_V = `${FELLES}
 layout(location=0) in vec2 hjorne; layout(location=1) in vec3 midt; layout(location=2) in vec4 tone; uniform vec2 forhold; out vec2 p; out vec4 f;
 void main(){ vec4 q=kamera*vec4(midt,1.); q.xy+=hjorne*forhold*95.*tone.a; gl_Position=q; p=hjorne; f=tone; f.a*=natt*stig(midt.xy)*utsnitt(midt.xy); }`;
 const GLO_F = `#version 300 es
-precision highp float; in vec2 p; in vec4 f; out vec4 ut; void main(){ float d=max(0.,1.-length(p)); ut=vec4(f.rgb*d*d*d*.62*f.a,0.); }`;
+precision highp float; in vec2 p; in vec4 f; out vec4 ut; void main(){ float d=max(0.,1.-length(p)); ut=vec4(f.rgb*d*d*d*.22*f.a,0.); }`;
 
 const gang = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[i * 4 + j] += a[k * 4 + j] * b[i * 4 + k]; return r; };
 const minus = (a, b) => a.map((v, i) => v - b[i]), prikk = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

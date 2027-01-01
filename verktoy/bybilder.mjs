@@ -11,9 +11,9 @@ const bilder = await s.evaluate(async mappe => {
   c.style.cssText = 'position:fixed;inset:0 auto auto 0;width:432px;height:288px'; document.body.append(c);
   let ferdig; const scene = lagScene(c, { rolig: true, tegnet: () => ferdig?.() }); scene.storrelse();
   for (const [by, { x, y, retning, tilt }] of Object.entries(SENTRUM)) {
-    await scene.vis(by, []); scene.gli({ x, y, retning, tilt: tilt + .12, avstand: 2000, natt: 1, varme: 0, solH: .9, solR: 3.6 }, 0);
+    await scene.vis(by, []); scene.gli({ x, y, retning, tilt: tilt + .12, avstand: 2000, natt: 0, varme: .3, solH: .6, solR: 3.6 }, 0);
     await new Promise(f => { ferdig = f; scene.be(); }); ferdig = null;
-    scene.be(); await new Promise(f => { ferdig = () => { const l = document.createElement('canvas'); l.width = 216; l.height = 144; const t = l.getContext('2d'); t.fillStyle = '#10172b'; t.fillRect(0, 0, 216, 144); t.imageSmoothingQuality = 'high'; t.drawImage(c, c.width * .12, c.height * .14, c.width * .76, c.height * .76, 0, 0, 216, 144); ut[by] = l.toDataURL('image/webp', .8).split(',')[1]; f(); }; }); ferdig = null;
+    scene.be(); await new Promise(f => { ferdig = () => { const l = document.createElement('canvas'); l.width = 216; l.height = 144; const t = l.getContext('2d'); t.fillStyle = '#f5f4ef'; t.fillRect(0, 0, 216, 144); t.imageSmoothingQuality = 'high'; t.drawImage(c, c.width * .12, c.height * .14, c.width * .76, c.height * .76, 0, 0, 216, 144); ut[by] = l.toDataURL('image/webp', .8).split(',')[1]; f(); }; }); ferdig = null;
   }
   return ut;
 }, mappe);

@@ -117,7 +117,7 @@ function hoyre(sted, a, o) {
 }
 const gruppe = (sted, a) => sted.tidUkjent ? 3 : a.inn ? 0 : a.apent ? 1 : 2;
 
-const TONER = { dag: { apen: [.10, .62, .37, 1], kort: [.96, .70, .14, .8], stengt: [.86, .60, .54, .4], ukjent: [.66, .68, .72, .3] }, natt: { apen: [.22, .92, .58, 1], kort: [1, .74, .22, .8], stengt: [.52, .33, .40, .4], ukjent: [.36, .40, .52, .3] } };
+const TONER = { dag: { apen: [.10, .62, .37, 1], kort: [.96, .70, .14, .8], stengt: [.86, .60, .54, .4], ukjent: [.66, .68, .72, .3] }, natt: { apen: [.10, .74, .44, 1], kort: [.98, .72, .16, .8], stengt: [.66, .46, .62, .4], ukjent: [.52, .54, .74, .3] } };
 const tilstand = (sted, a) => sted.tidUkjent ? 'ukjent' : a.inn ? 'apen' : a.apent ? 'kort' : 'stengt';
 const antallApne = (by, kort, o) => by.steder.filter(s => !s.tidUkjent && treff(perioder(s, o.dato, a => a === 'alle' || kort.has(a)), o.min)).length;
 const steder = n => `${n} ${n === 1 ? 'sted' : 'steder'}`;
@@ -141,8 +141,8 @@ export default async function start(rot) {
 <p class="l-fot"><a href="https://leseplasser.no">${NAL}Se alle 53 byene på leseplasser.no</a><small>Kart: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps. Høyder: Mapzen, Kartverket.</small></p>`;
   rot.querySelector('.l-plass').replaceWith(el);
 
-  const $ = s => el.querySelector(s), seksjon = rot.closest('.stor') ?? el, sceneEl = $('.l-scene'), lerret = $('canvas'), lapper = $('.l-lapper'), sok = $('.l-verktoy input'), liste = $('.l-liste'), tall = $('.l-tall'), info = $('.l-info'), alle = $('.l-alle'), tid = $('.l-tid input'), ut = $('output'), tilNa = $('.l-klokke button');
-  let by = data.byer.find(b => b.slug === 'trondheim'), kort = new Set([by.standard]), type = 'alle', valgt = null, flyttet = null, rader = [], paKartet = [], scene = null, klar = false, natt = null;
+  const $ = s => el.querySelector(s), sceneEl = $('.l-scene'), lerret = $('canvas'), lapper = $('.l-lapper'), sok = $('.l-verktoy input'), liste = $('.l-liste'), tall = $('.l-tall'), info = $('.l-info'), alle = $('.l-alle'), tid = $('.l-tid input'), ut = $('output'), tilNa = $('.l-klokke button');
+  let by = data.byer.find(b => b.slug === 'trondheim'), kort = new Set([by.standard]), type = 'alle', valgt = null, flyttet = null, rader = [], paKartet = [], scene = null, klar = false, natt = 0;
   const naa = () => { const o = iOslo(); return flyttet === null ? o : { dato: o.dato, min: flyttet }; };
   const nar = () => flyttet === null ? 'nå' : `kl. ${kl(flyttet)}`;
 
@@ -173,14 +173,15 @@ export default async function start(rot) {
     tid.value = o.min; el.style.setProperty('--tid', o.min / DOGN); ut.textContent = flyttet === null ? `Nå, ${kl(o.min)}` : kl(o.min); tilNa.hidden = flyttet === null;
     tid.setAttribute('aria-valuetext', `Klokka ${kl(o.min)}, ${steder(p.filter(x => treff(x, o.min)).length)} åpne`);
   }
+  /** Bare byen skifter lys, resten av siden er lik hele døgnet. Kvelden kommer gradvis mens sola går fra 4 grader over til 6 under horisonten. */
   function lys(o) {
-    const c = SENTRUM[by.slug], s = solen(Date.now() + (o.min - iOslo().min) * 6e4, c.lat, c.lon), g = s.hoyde * 180 / Math.PI, m = g < -3;
-    if (m !== natt) { const forst = natt === null; natt = m; seksjon.classList.toggle('natt', m); scene?.gli({ natt: m ? 1 : 0 }, forst ? 0 : 700); }
-    // Om natta kommer lyset fra månen, som vi har satt i sør.
-    scene?.gli({ varme: Math.max(0, 1 - Math.abs(g - 3) / 9), solH: m ? .9 : s.hoyde, solR: m ? 3.6 : s.retning }, flyttet === null ? 700 : 260);
+    const c = SENTRUM[by.slug], s = solen(Date.now() + (o.min - iOslo().min) * 6e4, c.lat, c.lon), g = s.hoyde * 180 / Math.PI, t = Math.min(1, Math.max(0, (4 - g) / 10));
+    natt = t * t * (3 - 2 * t);
+    // Under horisonten kommer lyset fra månen, som vi har satt i sør.
+    scene?.gli({ natt, varme: Math.max(0, 1 - Math.abs(g - 3) / 9), solH: g < -3 ? .9 : s.hoyde, solR: g < -3 ? 3.6 : s.retning }, klar ? (flyttet === null ? 700 : 260) : 0);
   }
   function farger() {
-    const t = TONER[natt ? 'natt' : 'dag'], paa = new Map(rader.map(r => [r.sted.id, tilstand(r.sted, r.a)]));
+    const t = TONER[natt > .5 ? 'natt' : 'dag'], paa = new Map(rader.map(r => [r.sted.id, tilstand(r.sted, r.a)]));
     paKartet.forEach(k => { const s = paa.get(k.sted.id); k.tilstand = s; k.lapp.hidden = !s; k.lapp.className = `l-lapp ${s ?? ''}${k.sted.id === valgt ? ' valgt' : ''}`; });
     if (klar) { scene.fargelegg(paKartet.map(k => k.tilstand && t[k.tilstand])); scene.velg(paKartet.findIndex(k => k.sted.id === valgt)); }
   }
@@ -258,7 +259,7 @@ ${a.notat ? `<p>${esc(a.notat)}</p>` : ''}${sted.fakta ? `<p>${esc(sted.fakta)}<
     try { scene = lagScene(lerret, { tegnet: flyttLapper, rolig }); } catch (feil) { console.error('3D virker ikke her:', feil); }
     if (!scene) return el.classList.add('uten-kart');
     lerret.addEventListener('tapt', () => { scene = null; klar = false; el.classList.add('uten-kart'); });
-    new ResizeObserver(() => scene?.storrelse()).observe(lerret); scene.storrelse(); natt = null; tegn(); visByen();
+    new ResizeObserver(() => scene?.storrelse()).observe(lerret); scene.storrelse(); tegn(); visByen();
     new IntersectionObserver(t => scene?.synlig(t.at(-1).isIntersecting)).observe(lerret);
   };
   const naer = new IntersectionObserver(t => { if (t.some(x => x.isIntersecting)) { naer.disconnect(); startKart(); } }, { rootMargin: '500px 0px' }); naer.observe(el);
