@@ -63,7 +63,7 @@ const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${
 <meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(firma).replace(/</g, '\\u003c')}</script>`)}
-<body><div class="topp"><header><div><h1>${h(meg.navn)}</h1><p>${h(meg.intro)}</p></div><nav aria-label="Kontakt">${lenker}</nav></header>
+<body><div class="topp"><header><div><h1>${h(meg.overskrift)}</h1><p>${h(meg.intro)}</p></div><nav aria-label="Kontakt">${lenker}</nav></header>
 <nav class="felter" aria-label="Hovedprosjekter">${hovedprosjekter.map(felt).join('')}</nav></div>
 <main>${hovedprosjekter.map(stor).join('\n')}
 ${flereProsjekter.length ? `<section class="flere" id="flere"><div class="bredde"><h2>Flere prosjekter</h2><ul>${flereProsjekter.map(liten).join('\n')}</ul></div></section>` : ''}</main>
