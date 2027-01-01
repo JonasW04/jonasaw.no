@@ -8,6 +8,8 @@ export const meg = {
   navn: 'Wiger Software',
   intro: 'Lager apper og nettsider. Her er tre av dem.',
   epost: 'hei@jonasaw.no',
+  // Står nederst på siden. Foretaket er et ENK og ikke MVA-registrert, så ikke skriv AS eller MVA.
+  foretak: 'Wiger Software, enkeltpersonforetak. Org.nr. 939 188 983',
   github: 'https://github.com/JonasW04',
   linkedin: 'https://www.linkedin.com/in/jonas-wiger-30a0322b8/',
 };

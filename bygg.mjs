@@ -67,7 +67,7 @@ const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${
 <nav class="felter" aria-label="Hovedprosjekter">${hovedprosjekter.map(felt).join('')}</nav></div>
 <main>${hovedprosjekter.map(stor).join('\n')}
 ${flereProsjekter.length ? `<section class="flere" id="flere"><div class="bredde"><h2>Flere prosjekter</h2><ul>${flereProsjekter.map(liten).join('\n')}</ul></div></section>` : ''}</main>
-<footer id="kontakt"><div class="bredde"><h2>Kontakt</h2><p>${lenker}</p></div></footer></body></html>`;
+<footer id="kontakt"><div class="bredde"><h2>Kontakt</h2><p>${lenker}</p><small>${h(meg.foretak)}</small></div></footer></body></html>`;
 
 rmSync(`${rot}dist`, { recursive: true, force: true });
 mkdirSync(`${rot}dist`);
