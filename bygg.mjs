@@ -31,7 +31,7 @@ const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.fe
 const visning = p => {
   // Disse demoene tegner alt selv, så skjermbildene lastes ikke.
   if (p.demo?.[0] === 'varde') return `<div class="telefoner">${['idag', 'kalender'].map(f => `<div class="iphone">${telefon(f)}</div>`).join('')}</div>`;
-  if (p.demo?.[0] === 'smil') return `<div class="vindu"><div class="s-plass"></div><noscript>${bilde(p.bilder[0])}</noscript></div>`;
+  if (p.demo?.[0] === 'lese') return `<div class="vindu"><div class="l-plass"></div><noscript>${bilde(p.bilder[0])}</noscript></div>`;
   const b = p.bilder.map(x => bilde(x, p.demo));
   if (p.visning === 'telefoner') return `<div class="telefoner">${b.map(x => `<div class="iphone">${x}</div>`).join('')}</div>`;
   if (p.visning === 'ipad' || p.visning === 'vindu') return `<div class="${p.visning}">${b[0]}</div>`;

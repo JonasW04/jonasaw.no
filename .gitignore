@@ -2,8 +2,6 @@ dist
 .vercel
 .tmp
 kilder/*
-!kilder/kart.json
-!kilder/land-10m.json
 !kilder/scenery.json
 !kilder/trondheim.json
 skjermbilder
