@@ -9,7 +9,7 @@ export const meg = {
   intro: 'Lager apper og nettsider. Her er tre av dem.',
   epost: 'hei@jonasaw.no',
   // Står nederst på siden. Foretaket er et ENK og ikke MVA-registrert, så ikke skriv AS eller MVA.
-  foretak: 'Wiger Software, enkeltpersonforetak. Org.nr. 939 188 983',
+  foretak: 'Wiger Software, enkeltpersonforetak. Org.nr. 939 188 983, ikke mva-registrert. Prinsens Gate 61, 7011 Trondheim.',
   github: 'https://github.com/JonasW04',
   linkedin: 'https://www.linkedin.com/in/jonas-wiger-30a0322b8/',
 };
