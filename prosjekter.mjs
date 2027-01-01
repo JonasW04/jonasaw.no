@@ -5,7 +5,7 @@
 // Rekkefølgen her er rekkefølgen på siden.
 
 export const meg = {
-  // Den store overskriften øverst. «navn» brukes i tittel, metadata og strukturerte data.
+  // Den store overskriften øverst og tittelen på fanen. «navn» brukes i metadata og strukturerte data.
   overskrift: 'Jonas Andresen Wiger',
   navn: 'Wiger Software',
   intro: 'Lager apper og nettsider. Her er tre av dem.',
