@@ -1,6 +1,6 @@
 # jonasaw.no
 
-Kildekoden til [jonasaw.no](https://jonasaw.no), siden min med Penna, Varde og leseplasser.no.
+Kildekoden til [jonasaw.no](https://jonasaw.no), siden til Wiger Software med Penna, Varde og leseplasser.no.
 
 ![Forsiden av jonasaw.no](offentlig/deling.png)
 

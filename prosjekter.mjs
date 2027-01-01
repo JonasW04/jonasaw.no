@@ -5,8 +5,8 @@
 // Rekkefølgen her er rekkefølgen på siden.
 
 export const meg = {
-  navn: 'Jonas Andresen Wiger',
-  intro: 'Jeg studerer datateknologi på NTNU, og lager apper og nettsider. Her er tre av dem.',
+  navn: 'Wiger Software',
+  intro: 'Lager apper og nettsider. Her er tre av dem.',
   epost: 'hei@jonasaw.no',
   github: 'https://github.com/JonasW04',
   linkedin: 'https://www.linkedin.com/in/jonas-wiger-30a0322b8/',
@@ -39,7 +39,7 @@ export const hovedprosjekter = [
     id: 'varde',
     navn: 'Varde',
     kort: 'Kalender for studier og jobb',
-    tekst: 'Jeg ville slippe å lete etter frister i Canvas, timeplanen i én app og vakter i en annen. Varde samler alt på ett sted, trening også.',
+    tekst: 'Slipp å lete etter frister i Canvas, timeplanen i én app og vakter i en annen. Varde samler alt på ett sted, trening også.',
     punkter: [
       'Timeplaner fra 17 universiteter og høyskoler',
       'Henter frister fra Canvas og vakter fra Tidsbanken',

@@ -53,7 +53,7 @@ const liten = p => {
 
 const lenker = `<a href="${meg.github}">GitHub</a><a href="${meg.linkedin}">LinkedIn</a><a href="mailto:${meg.epost}">${meg.epost}</a>`;
 const beskrivelse = `${meg.navn} lager apper og nettjenester: ${hovedprosjekter.map(p => p.navn).join(', ').replace(/, ([^,]*)$/, ' og $1')}.`;
-const person = { '@context': 'https://schema.org', '@type': 'Person', name: meg.navn, url, email: `mailto:${meg.epost}`, sameAs: [meg.github, meg.linkedin], affiliation: { '@type': 'CollegeOrUniversity', name: 'NTNU' } };
+const firma = { '@context': 'https://schema.org', '@type': 'Organization', name: meg.navn, url, email: `mailto:${meg.epost}` };
 const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
 <html lang="nb"><head><meta charset="utf-8"><title>${h(tittel)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
@@ -62,7 +62,7 @@ const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
 const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${css('demo/demo.css')}</style><script type="module" src="/demo/start.js"></script>${[...hovedprosjekter.filter(p => p.demo).map(p => p.demo[0]), 'varde-tolk'].map(d => `<link rel="modulepreload" href="/demo/${d}.js" fetchpriority="low">`).join('')}` : ''}
 <meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`)}
+<script type="application/ld+json">${JSON.stringify(firma).replace(/</g, '\\u003c')}</script>`)}
 <body><div class="topp"><header><div><h1>${h(meg.navn)}</h1><p>${h(meg.intro)}</p></div><nav aria-label="Kontakt">${lenker}</nav></header>
 <nav class="felter" aria-label="Hovedprosjekter">${hovedprosjekter.map(felt).join('')}</nav></div>
 <main>${hovedprosjekter.map(stor).join('\n')}
