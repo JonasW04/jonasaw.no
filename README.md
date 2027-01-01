@@ -1,10 +1,10 @@
 # jonasaw.no
 
-Kildekoden til [jonasaw.no](https://jonasaw.no), siden min med Penna, Varde og Smilefjeskartet.
+Kildekoden til [jonasaw.no](https://jonasaw.no), siden min med Penna, Varde og leseplasser.no.
 
 ![Forsiden av jonasaw.no](offentlig/deling.png)
 
-Siden er statisk og har ingen avhengigheter. Skjermbildene av appene er små demoer du kan bruke: dra i grafen i Penna, legg inn noe i Varde, eller søk opp en kommune på kartet.
+Siden er statisk og har ingen avhengigheter. Skjermbildene av appene er små demoer du kan bruke: dra i grafen i Penna, legg inn noe i Varde, eller se hva som er åpent på leseplasser.no.
 
 ## Kjør den selv
 
@@ -24,12 +24,11 @@ Alt innhold ligger i `prosjekter.mjs`. Prosjekter i `hovedprosjekter` får hver 
 
 Vercel bygger og publiserer siden når noe pushes til `main`. Andre grener får sin egen forhåndsvisning.
 
-## Lag kartet og landskapene på nytt
+## Lag landskapene på nytt
 
 Dette trengs bare hvis kildene endrer seg. Resultatet havner i `offentlig/demo/` og legges i repoet.
 
 ```sh
-node verktoy/kartdata.mjs                # kartet
 npm install --prefix .tmp playwright-core
 node verktoy/landskap.mjs "$PWD/.tmp"    # landskapene, trenger Chrome og cwebp
 ```
@@ -42,11 +41,10 @@ node verktoy/landskap.mjs "$PWD/.tmp"    # landskapene, trenger Chrome og cwebp
 | `motiver.mjs` | Tegningene øverst på siden |
 | `bygg.mjs` | Lager HTML-en og gir filene navn som kan mellomlagres |
 | `offentlig/` | Stiler, skrifter, bilder og demoene |
-| `kilder/` | Rådataene til kartet og landskapene |
-| `verktoy/` | Lager kartdata og landskap på nytt fra `kilder/` |
+| `kilder/` | Rådataene til landskapene |
+| `verktoy/` | Lager landskap på nytt fra `kilder/` |
 
 ## Kilder
 
-- Tallene på kartet er Mattilsynets smilefjestilsyn, hentet via [Smilefjeskartet](https://github.com/JonasW04/smilefjeskart) og slått sammen per kommune.
-- Kystlinjene er fra [Natural Earth](https://www.naturalearthdata.com).
+- Stedene og åpningstidene i demoen av leseplasser.no er hentet fra de samme byfilene som siden bruker.
 - Skriftene Figtree, Nunito og STIX Two Text er lisensiert under SIL Open Font License.

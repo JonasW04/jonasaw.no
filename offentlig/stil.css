@@ -101,9 +101,8 @@ header nav a,footer a{padding-block:10px}
 .varde .rad{align-items:start}
 .varde .tekst{background:#fff4f0;border-radius:28px;padding:clamp(22px,3vw,40px);margin-bottom:clamp(40px,7vw,100px)}
 .varde .demo{margin-bottom:clamp(40px,7vw,100px)}
-.felt.smilefjeskartet b,.smilefjeskartet h2{letter-spacing:-.045em}
-.smilefjeskartet h2{font-size:clamp(40px,4.5vw,62px)}
-.smilefjeskartet .knapper a:first-child{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.felt.leseplasser b,.leseplasser h2{letter-spacing:-.04em}
+.leseplasser h2{font-size:clamp(36px,4.4vw,60px)}
 
 /* Flere prosjekter */
 .flere{padding-block:clamp(56px,7vw,96px)}
