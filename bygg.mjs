@@ -31,7 +31,7 @@ const felt = p => `<a class="felt ${p.id}" href="#${p.id}" style="${farger([p.fe
 const visning = p => {
   // Disse demoene tegner alt selv, så skjermbildene lastes ikke.
   if (p.demo?.[0] === 'varde') return `<div class="telefoner">${['idag', 'kalender'].map(f => `<div class="iphone">${telefon(f)}</div>`).join('')}</div>`;
-  if (p.demo?.[0] === 'lese') return `<div class="vindu"><div class="l-plass"></div><noscript>${bilde(p.bilder[0])}</noscript></div>`;
+  if (p.demo?.[0] === 'lese') return `<div class="l-plass"><noscript>${bilde(p.bilder[0])}</noscript></div>`;
   const b = p.bilder.map(x => bilde(x, p.demo));
   if (p.visning === 'telefoner') return `<div class="telefoner">${b.map(x => `<div class="iphone">${x}</div>`).join('')}</div>`;
   if (p.visning === 'ipad' || p.visning === 'vindu') return `<div class="${p.visning}">${b[0]}</div>`;
@@ -59,7 +59,7 @@ const hode = (tittel, ekstra = '') => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light">
 <link rel="icon" href="/ikon.svg" type="image/svg+xml">${['figtree', 'nunito', 'stix-two-text'].map(f => `<link rel="preload" href="/skrift/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}<style>${css('stil.css')}</style>${ekstra}</head>`;
 
-const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${css('demo/demo.css')}</style><script type="module" src="/demo/start.js"></script>${[...hovedprosjekter.filter(p => p.demo).map(p => p.demo[0]), 'varde-tolk'].map(d => `<link rel="modulepreload" href="/demo/${d}.js" fetchpriority="low">`).join('')}` : ''}
+const side = `${hode(meg.navn, `${hovedprosjekter.some(p => p.demo) ? `<style>${css('demo/demo.css')}</style><script type="module" src="/demo/start.js"></script>${[...hovedprosjekter.filter(p => p.demo).map(p => p.demo[0]), 'varde-tolk', 'by3d', 'velger'].map(d => `<link rel="modulepreload" href="/demo/${d}.js" fetchpriority="low">`).join('')}` : ''}
 <meta name="description" content="${h(beskrivelse)}"><link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:locale" content="nb_NO"><meta property="og:url" content="${url}/"><meta property="og:title" content="${h(meg.navn)}"><meta property="og:description" content="${h(beskrivelse)}"><meta property="og:image" content="${url}/deling.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(firma).replace(/</g, '\\u003c')}</script>`)}
