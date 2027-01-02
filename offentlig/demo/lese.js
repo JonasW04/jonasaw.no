@@ -291,16 +291,26 @@ ${a.notat ? `<p>${esc(a.notat)}</p>` : ''}${sted.fakta ? `<p>${esc(sted.fakta)}<
   });
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) lukk(); });
 
-  // Dra for å snu byen. På mobil ruller loddrette drag siden som vanlig.
-  let drag = null;
-  sceneEl.addEventListener('pointerdown', e => { if (!klar || e.button) return; dratt = false; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, r: scene.verdi.retning, t: scene.verdi.tilt }; });
+  // Det du tar i, følger fingeren: øverst på kartet snur byen med klokka når du drar mot høyre, nederst mot klokka. Med to fingre vrir du den.
+  // På mobil ruller loddrette drag med én finger siden som vanlig.
+  const fingre = new Map(); let drag = null;
+  const vinkel = () => { const [a, b] = fingre.values(); return Math.atan2(b.y - a.y, b.x - a.x); };
+  const grip = () => {
+    const [f] = fingre.values(); if (!f) { drag = null; return sceneEl.classList.remove('drar'); }
+    const boks = sceneEl.getBoundingClientRect(); drag = { ...f, r: scene.verdi.retning, t: scene.verdi.tilt, side: f.y < boks.top + boks.height / 2 ? -1 : 1, vinkel: fingre.size === 2 ? vinkel() : 0 };
+  };
+  sceneEl.addEventListener('pointerdown', e => { if (!klar || e.button) return; if (e.isPrimary) { dratt = false; fingre.clear(); } if (fingre.size < 2) { fingre.set(e.pointerId, { x: e.clientX, y: e.clientY }); grip(); } });
   sceneEl.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!dratt) { if (Math.hypot(dx, dy) < 6) return; dratt = true; sceneEl.setPointerCapture(e.pointerId); sceneEl.classList.add('drar'); }
-    scene.gli({ retning: drag.r + dx * .006, ...(e.pointerType === 'mouse' && { tilt: Math.min(1.35, Math.max(.35, drag.t + dy * .004)) }) }, 0);
+    if (!drag || !klar || !fingre.has(e.pointerId)) return; fingre.set(e.pointerId, { x: e.clientX, y: e.clientY }); const to = fingre.size === 2;
+    const [f] = fingre.values(), dx = f.x - drag.x, dy = f.y - drag.y;
+    if (!dratt) { if (!to && Math.hypot(dx, dy) < 6) return; dratt = true; sceneEl.classList.add('drar'); }
+    sceneEl.setPointerCapture(e.pointerId);
+    if (to) { const v = vinkel(), d = Math.atan2(Math.sin(v - drag.vinkel), Math.cos(v - drag.vinkel)); drag.vinkel = v; drag.r -= d; return scene.gli({ retning: drag.r }, 0); }
+    scene.gli({ retning: drag.r + drag.side * dx * .006, ...(e.pointerType === 'mouse' && { tilt: Math.min(1.35, Math.max(.35, drag.t + dy * .004)) }) }, 0);
   });
-  const slipp = () => { drag = null; sceneEl.classList.remove('drar'); };
-  for (const h of ['pointerup', 'pointercancel']) sceneEl.addEventListener(h, slipp);
+  for (const h of ['pointerup', 'pointercancel']) sceneEl.addEventListener(h, e => { if (fingre.delete(e.pointerId)) grip(); });
+  // Uten dette tar nettleseren over og ruller siden når to fingre vrir.
+  for (const h of ['touchstart', 'touchmove']) sceneEl.addEventListener(h, e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
   let vist = false;
   spillAv(spiller); tegn();
